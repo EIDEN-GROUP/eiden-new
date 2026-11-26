@@ -2188,3 +2188,13 @@
     cursor: none;
   }
 }
+
+/* /diagnostic: the hero's funnel lines draw themselves in once. */
+@keyframes diag-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

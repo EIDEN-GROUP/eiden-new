@@ -105,9 +105,12 @@ export async function POST(request: Request) {
   }
 
   const locale = body.locale === "en" ? "en" : "fr";
+  // The /diagnostic funnel keeps company and phone optional to stay short;
+  // the contact form still requires both.
+  const isDiagnostic = body.source === "diagnostic";
   const data: ContactPayload = {
     name: clean(body.name, 120),
-    company: clean(body.company, 160),
+    company: clean(body.company, 160) || (isDiagnostic ? "-" : ""),
     email: clean(body.email, 254).toLowerCase(),
     phone: clean(body.phone, 40),
     subject: clean(body.subject, 120),
@@ -122,8 +125,10 @@ export async function POST(request: Request) {
   if (!data.company) errors.company = "required";
   if (!data.email) errors.email = "required";
   else if (!EMAIL_RE.test(data.email)) errors.email = "invalid";
-  if (!data.phone) errors.phone = "required";
-  else if (!PHONE_RE.test(data.phone)) errors.phone = "invalid";
+  if (!data.phone) {
+    if (isDiagnostic) data.phone = "-";
+    else errors.phone = "required";
+  } else if (!PHONE_RE.test(data.phone)) errors.phone = "invalid";
   if (!data.subject) errors.subject = "required";
 
   // Message content check: reject if it looks like spam (too many links).
@@ -180,6 +185,7 @@ export async function POST(request: Request) {
     }
 
     auditLog("submission_accepted", ip, {
+      source: isDiagnostic ? "diagnostic" : "contact",
       name: data.name,
       company: data.company,
       email: data.email,
