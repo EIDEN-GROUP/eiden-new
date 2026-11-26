@@ -181,12 +181,6 @@ export function SiteFooter() {
                 {siteConfig.phoneMa}
               </a>
               <span className="hidden lg:inline">{siteConfig.address}</span>
-              <Link
-                href="/rental"
-                className="hidden lg:inline text-gold-lt hover:text-canvas transition-colors duration-300"
-              >
-                {t.footer.rental}
-              </Link>
             </span>
           </Rise>
         </div>
@@ -235,7 +229,6 @@ export function SiteFooter() {
                 {locale === "fr" ? "Préférences cookies" : "Cookie preferences"}
               </button>
             </nav>
-            <p className="md:text-center">{t.footer.madeIn}</p>
             {/* The floating badge stands down once the panel is up, so the way
                 back to the top and the language switch live here instead. */}
             <div className="flex w-fit items-center gap-2">

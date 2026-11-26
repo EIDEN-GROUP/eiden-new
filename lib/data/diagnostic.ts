@@ -219,13 +219,8 @@ const fr: DiagnosticCopy = {
       "Stratégie, marque, site, acquisition et contenu, pilotés par une seule équipe.",
     lead: "En 30 minutes, on identifie ce qui freine votre business et par où commencer. Vous repartez avec un plan clair, que l'on travaille ensemble ou non.",
     proof: [
-      { value: "+25", label: "entreprises accompagnées" },
-      { value: "+20", label: "projets livrés" },
-      {
-        value: "+38 %",
-        label: "réservations directes · Lunja Village",
-        accent: true,
-      },
+      { value: "+26", label: "entreprises accompagnées" },
+      { value: "+22", label: "projets livrés" },
     ],
   },
   start: {
@@ -686,9 +681,8 @@ const en: DiagnosticCopy = {
       "Strategy, brand, website, acquisition and content, run by a single team.",
     lead: "In 30 minutes we pinpoint what is holding your business back and where to start. You leave with a clear plan, whether we work together or not.",
     proof: [
-      { value: "25+", label: "businesses supported" },
-      { value: "20+", label: "projects delivered" },
-      { value: "+38%", label: "direct bookings · Lunja Village", accent: true },
+      { value: "26+", label: "businesses supported" },
+      { value: "22+", label: "projects delivered" },
     ],
   },
   start: {
