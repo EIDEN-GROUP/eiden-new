@@ -227,7 +227,7 @@ const fr: DiagnosticCopy = {
     note: "Dites-moi par où commencer. Je lis chaque réponse avant de vous appeler.",
     signName: "Oualid Laati",
     signRole: "Fondateur · vous répond en personne",
-    team: "Avec l'équipe, à Agadir",
+    team: "Avec toute l'équipe",
   },
   doors: [
     {
@@ -679,7 +679,7 @@ const en: DiagnosticCopy = {
     note: "Tell me where to start. I read every answer before I call you.",
     signName: "Oualid Laati",
     signRole: "Founder · answers you personally",
-    team: "With the team, in Agadir",
+    team: "With the whole team",
   },
   doors: [
     {
