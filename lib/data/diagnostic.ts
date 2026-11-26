@@ -130,7 +130,7 @@ export type DiagnosticCopy = {
     retry: string;
     briefTitle: string;
     briefEmpty: string;
-    briefLabels: { need: string; stage: string; budget: string; when: string };
+    briefLabels: { need: string; stage: string; budget: string; when: string; slot: string };
     s1: { title: string; help: string; unsure: Choice<"unsure"> };
     needs: Choice<NeedKey>[];
     s2: { title: string; help: string };
@@ -141,6 +141,13 @@ export type DiagnosticCopy = {
     s4: {
       title: string;
       help: string;
+      slotTitle: string;
+      slotNote: string;
+      dateLabel: string;
+      timeLabel: string;
+      morning: string;
+      afternoon: string;
+      contactTitle: string;
       name: string;
       namePlaceholder: string;
       email: string;
@@ -158,12 +165,15 @@ export type DiagnosticCopy = {
       name: string;
       email: string;
       phone: string;
+      date: string;
+      time: string;
       send: string;
       sendLink: string;
     };
     done: {
       title: (first: string) => string;
       text: string;
+      slot: (slot: string) => string;
       whatsapp: string;
       steps: { title: string; text: string }[];
       home: string;
@@ -501,6 +511,7 @@ const fr: DiagnosticCopy = {
       stage: "Situation",
       budget: "Budget",
       when: "Démarrage",
+      slot: "Créneau",
     },
     s1: {
       title: "Sur quoi voulez-vous avancer ?",
@@ -580,8 +591,15 @@ const fr: DiagnosticCopy = {
       { value: "explore", title: "Je me renseigne" },
     ],
     s4: {
-      title: "Dernière étape : où vous joindre ?",
-      help: "Nous revenons vers vous sous 48 h pour fixer le diagnostic.",
+      title: "Dernière étape : quand et où vous joindre ?",
+      help: "Choisissez votre créneau de 30 minutes. Nous le confirmons sous 48 h.",
+      slotTitle: "Votre créneau",
+      slotNote: "Heure du Maroc (GMT+1) · 30 minutes, en visio ou par téléphone",
+      dateLabel: "Date",
+      timeLabel: "Heure",
+      morning: "Matin",
+      afternoon: "Après-midi",
+      contactTitle: "Vos coordonnées",
       name: "Nom complet",
       namePlaceholder: "Prénom Nom",
       email: "Email professionnel",
@@ -599,12 +617,15 @@ const fr: DiagnosticCopy = {
       name: "Indiquez votre nom pour que l'on sache à qui répondre.",
       email: "Adresse incomplète. Exemple : vous@entreprise.com",
       phone: "Numéro invalide. Exemple : +212 6 12 34 56 78",
+      date: "Choisissez une date pour l'appel.",
+      time: "Choisissez une heure pour l'appel.",
       send: "L'envoi n'a pas abouti (connexion ou serveur). Vos réponses sont conservées : réessayez, ou",
       sendLink: "envoyez-les sur WhatsApp",
     },
     done: {
       title: (first) => `C'est noté, ${first}. On vous recontacte sous 48 h.`,
       text: "Votre demande est bien arrivée. Nous préparons l'appel à partir de vos réponses.",
+      slot: (slot) => `Créneau demandé : ${slot}. Nous vous le confirmons sous 48 h.`,
       whatsapp: "Une question en attendant ? WhatsApp",
       steps: [
         { title: "Sous 48 h", text: "nous vous contactons pour fixer le créneau." },
@@ -952,6 +973,7 @@ const en: DiagnosticCopy = {
       stage: "Situation",
       budget: "Budget",
       when: "Start",
+      slot: "Slot",
     },
     s1: {
       title: "What do you want to move forward on?",
@@ -1030,8 +1052,15 @@ const en: DiagnosticCopy = {
       { value: "explore", title: "Just exploring" },
     ],
     s4: {
-      title: "Last step: how do we reach you?",
-      help: "We get back to you within 48 h to schedule the diagnostic.",
+      title: "Last step: when and how do we reach you?",
+      help: "Pick your 30-minute slot. We confirm it within 48 h.",
+      slotTitle: "Your slot",
+      slotNote: "Morocco time (GMT+1) · 30 minutes, by video or phone",
+      dateLabel: "Date",
+      timeLabel: "Time",
+      morning: "Morning",
+      afternoon: "Afternoon",
+      contactTitle: "Your details",
       name: "Full name",
       namePlaceholder: "First Last",
       email: "Work email",
@@ -1049,12 +1078,15 @@ const en: DiagnosticCopy = {
       name: "Add your name so we know who to reply to.",
       email: "Incomplete address. Example: you@company.com",
       phone: "Invalid number. Example: +212 6 12 34 56 78",
+      date: "Pick a date for the call.",
+      time: "Pick a time for the call.",
       send: "Sending failed (connection or server). Your answers are saved: try again, or",
       sendLink: "send them on WhatsApp",
     },
     done: {
       title: (first) => `Got it, ${first}. We'll be in touch within 48 h.`,
       text: "Your request has arrived. We are preparing the call from your answers.",
+      slot: (slot) => `Requested slot: ${slot}. We confirm it within 48 h.`,
       whatsapp: "A question meanwhile? WhatsApp",
       steps: [
         { title: "Within 48 h", text: "we contact you to set the time slot." },

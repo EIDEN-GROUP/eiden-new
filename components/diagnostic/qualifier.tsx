@@ -13,6 +13,7 @@ import {
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Check, Lock, X } from "lucide-react";
 import { FunnelGauge } from "@/components/diagnostic/funnel-gauge";
+import { SlotPicker, bookableDays, formatSlot } from "@/components/diagnostic/slot-picker";
 import { Wordmark } from "@/components/ui/wordmark";
 import { useLanguage } from "@/components/providers/language-provider";
 import { setScrollLock } from "@/components/providers/smooth-scroll";
@@ -53,6 +54,9 @@ type Answers = {
   phone: string;
   company: string;
   message: string;
+  /** The requested call slot: ISO date and "HH:MM", Morocco time. */
+  date: string;
+  time: string;
 };
 
 const empty: Answers = {
@@ -65,6 +69,8 @@ const empty: Answers = {
   phone: "",
   company: "",
   message: "",
+  date: "",
+  time: "",
 };
 
 type Stored = Answers & { step?: number };
@@ -119,7 +125,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [answers, setAnswers] = useState<Answers>(empty);
-  const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "phone", string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "phone" | "date" | "time", string>>>({});
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [sent, setSent] = useState(false);
@@ -143,6 +149,11 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
       // Budget is never carried over: a visitor should not find an amount
       // already picked for them.
       const restored: Answers = stored ? { ...empty, ...stored, budget: "" } : { ...empty };
+      // A saved slot only survives while that day is still on offer.
+      if (!bookableDays().includes(restored.date)) {
+        restored.date = "";
+        restored.time = "";
+      }
       if (preset && !restored.needs.includes(preset)) {
         restored.needs = [...restored.needs.filter((n) => n !== "unsure"), preset];
       }
@@ -290,8 +301,9 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
       stage: answers.stage ? q.labels.stage[answers.stage] : "",
       budget,
       when: answers.when ? q.labels.when[answers.when] : "",
+      slot: formatSlot(answers.date, answers.time, locale),
     };
-  }, [answers, q]);
+  }, [answers, q, locale]);
 
   const summary = () =>
     [
@@ -306,6 +318,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
       `${q.briefLabels.stage}: ${labels.stage || "-"}`,
       `${q.briefLabels.budget}: ${labels.budget || "-"}`,
       `${q.briefLabels.when}: ${labels.when || "-"}`,
+      `${q.briefLabels.slot}: ${labels.slot ? `${labels.slot} (GMT+1)` : "-"}`,
       answers.message ? `\n${answers.message}` : "",
     ]
       .join("\n")
@@ -316,6 +329,8 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
 
   const submit = async () => {
     const nextErrors: typeof errors = {};
+    if (!answers.date) nextErrors.date = q.errors.date;
+    else if (!answers.time) nextErrors.time = q.errors.time;
     (["name", "email", "phone"] as const).forEach((key) => {
       const problem = fieldProblem(key, answers[key], q);
       if (problem) nextErrors[key] = problem;
@@ -340,7 +355,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
           phone: answers.phone.trim(),
           company: answers.company.trim(),
           subject: q.summaryTitle,
-          subjectDetail: labels.need,
+          subjectDetail: `${labels.need} · ${labels.slot}`,
           message: summary(),
           locale,
           formLoadedAt: openedAt,
@@ -359,6 +374,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
         stage: answers.stage,
         budget: answers.budget,
         when: answers.when,
+        slot: `${answers.date} ${answers.time}`,
       });
       go(TOTAL + 1);
     } catch {
@@ -385,6 +401,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
     { label: q.briefLabels.stage, value: labels.stage, at: 2 },
     { label: q.briefLabels.budget, value: labels.budget, at: 3 },
     { label: q.briefLabels.when, value: labels.when, at: 3 },
+    { label: q.briefLabels.slot, value: labels.slot, at: 4 },
   ];
 
   const value = useMemo(() => ({ openFunnel }), [openFunnel]);
@@ -401,7 +418,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dq-title"
-          className="bg-canvas text-ink fixed inset-0 z-[100] grid motion-safe:animate-[eiden-fade-in_0.4s_var(--ease-brand)] lg:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]"
+          className="bg-canvas text-ink fixed inset-0 z-[100] grid grid-cols-[minmax(0,1fr)] motion-safe:animate-[eiden-fade-in_0.4s_var(--ease-brand)] lg:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]"
         >
           {/* ── The rail: where you are, why it matters, your brief so far (desktop) ── */}
           <aside className="grain bg-forest text-canvas relative isolate hidden flex-col overflow-hidden px-10 py-10 lg:flex xl:px-12">
@@ -473,7 +490,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
           </aside>
 
           {/* ── The question ── */}
-          <div className="relative isolate flex min-h-0 flex-col">
+          <div className="relative isolate flex min-h-0 min-w-0 flex-col">
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_100%_0%,rgba(14,122,115,0.08),transparent_70%),radial-gradient(40%_35%_at_0%_100%,rgba(218,165,32,0.08),transparent_70%)]"
@@ -593,7 +610,42 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
 
                   {step === 4 ? (
                     <Step n={4} label={q.question} title={q.s4.title} help={q.s4.help}>
-                      <div className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+                      <p className="font-display text-[1.15rem] font-bold tracking-[-0.02em]">{q.s4.slotTitle}</p>
+                      <div className="mt-4">
+                        <SlotPicker
+                          locale={locale}
+                          date={answers.date}
+                          time={answers.time}
+                          onChange={(next) => {
+                            setAnswers((current) => ({
+                              ...current,
+                              date: next.date,
+                              // A new day keeps the time; both stay editable.
+                              time: next.time,
+                            }));
+                            setErrors((current) => {
+                              const rest = { ...current };
+                              if (next.date) delete rest.date;
+                              if (next.time) delete rest.time;
+                              return rest;
+                            });
+                          }}
+                          labels={{
+                            dateLabel: q.s4.dateLabel,
+                            timeLabel: q.s4.timeLabel,
+                            morning: q.s4.morning,
+                            afternoon: q.s4.afternoon,
+                            note: q.s4.slotNote,
+                          }}
+                          dateError={errors.date}
+                          timeError={errors.time}
+                        />
+                      </div>
+
+                      <p className="font-display border-ink/10 mt-10 border-t pt-8 text-[1.15rem] font-bold tracking-[-0.02em]">
+                        {q.s4.contactTitle}
+                      </p>
+                      <div className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2">
                         <Field id="name" label={q.s4.name} error={errors.name} required>
                           <input
                             id="dq-name"
@@ -717,6 +769,14 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
                         {q.done.title(first)}
                       </h2>
                       <p className="text-ink/60 mt-4 text-[1.0625rem] leading-relaxed">{q.done.text}</p>
+                      {labels.slot ? (
+                        <p className="bg-forest text-canvas mt-6 inline-flex items-center gap-3 rounded-full py-2 pr-5 pl-2 text-[0.9375rem]">
+                          <span className="bg-gold text-forest flex size-8 items-center justify-center rounded-full">
+                            <Check className="size-4" strokeWidth={2.6} aria-hidden />
+                          </span>
+                          {q.done.slot(labels.slot)}
+                        </p>
+                      ) : null}
 
                       <dl className="border-ink/10 bg-beige/40 divide-ink/10 mt-8 divide-y rounded-[1.5rem] border px-6">
                         {brief.map((row) => (
@@ -878,7 +938,7 @@ function Step({
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <fieldset className="mt-10 first:mt-0">
+    <fieldset className="mt-10 min-w-0 first:mt-0">
       <legend className="font-label text-ink/45 text-[0.75rem] font-bold tracking-[0.22em] uppercase">
         {label}
       </legend>
