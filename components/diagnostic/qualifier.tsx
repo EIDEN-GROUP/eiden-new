@@ -140,7 +140,9 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
     (preset: NeedKey | null, source: string) => {
       lastFocus.current = document.activeElement as HTMLElement | null;
       const stored = readStored();
-      const restored: Answers = stored ? { ...empty, ...stored } : { ...empty };
+      // Budget is never carried over: a visitor should not find an amount
+      // already picked for them.
+      const restored: Answers = stored ? { ...empty, ...stored, budget: "" } : { ...empty };
       if (preset && !restored.needs.includes(preset)) {
         restored.needs = [...restored.needs.filter((n) => n !== "unsure"), preset];
       }
@@ -151,9 +153,10 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
       setCsrfToken(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
       setOpen(true);
 
-      const resume = Math.min(Math.max(stored?.step ?? 1, 1), TOTAL);
-      // A door tile already answered step 1: carry on from step 2.
-      go(sent ? TOTAL + 1 : preset ? Math.max(2, resume) : resume);
+      // Always start at the first question. A door tile arrives with its choice
+      // already ticked, so the visitor sees their own click confirmed rather
+      // than being thrown past it.
+      go(sent ? TOTAL + 1 : 1);
 
       if (window.location.hash !== HASH) window.history.pushState(null, "", HASH);
       trackEvent("funnel_open", { funnel: "diagnostic", source, preset: preset ?? "none" });
@@ -561,18 +564,6 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
 
                   {step === 3 ? (
                     <Step n={3} label={q.question} title={q.s3.title} help={q.s3.help}>
-                      <Group label={q.s3.budget}>
-                        {q.budgets.map((option) => (
-                          <Option
-                            key={option.value}
-                            kind="radio"
-                            variant="chip"
-                            checked={answers.budget === option.value}
-                            onChange={() => pick("budget", option.value)}
-                            title={option.title}
-                          />
-                        ))}
-                      </Group>
                       <Group label={q.s3.when}>
                         {q.whens.map((option) => (
                           <Option
@@ -581,6 +572,18 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
                             variant="chip"
                             checked={answers.when === option.value}
                             onChange={() => pick("when", option.value)}
+                            title={option.title}
+                          />
+                        ))}
+                      </Group>
+                      <Group label={q.s3.budget}>
+                        {q.budgets.map((option) => (
+                          <Option
+                            key={option.value}
+                            kind="radio"
+                            variant="chip"
+                            checked={answers.budget === option.value}
+                            onChange={() => pick("budget", option.value)}
                             title={option.title}
                           />
                         ))}
@@ -905,7 +908,17 @@ function Option({
   image?: string;
   index?: number;
 }) {
-  const input = <input type={kind} checked={checked} onChange={onChange} className="absolute opacity-0" />;
+  // A click on a radio that is already picked fires no change; still treat it
+  // as an answer, so a restored choice moves the visitor on like a new one.
+  const input = (
+    <input
+      type={kind}
+      checked={checked}
+      onChange={onChange}
+      onClick={kind === "radio" && checked ? onChange : undefined}
+      className="absolute opacity-0"
+    />
+  );
   const focus =
     "has-[:focus-visible]:outline-teal has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2";
   const motion = "transition-[border-color,background-color,color,transform,box-shadow] duration-300 ease-[var(--ease-brand)]";

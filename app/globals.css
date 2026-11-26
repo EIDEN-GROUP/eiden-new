@@ -2198,3 +2198,21 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* /diagnostic providers board: a gentle float, scaled down to nothing as the
+   providers file in (the board multiplies it by 1 - --p). */
+@property --bob {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes diag-bob {
+  0%,
+  100% {
+    --bob: -5px;
+  }
+  50% {
+    --bob: 5px;
+  }
+}

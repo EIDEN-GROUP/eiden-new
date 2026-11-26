@@ -560,7 +560,7 @@ const fr: DiagnosticCopy = {
       },
     ],
     s3: {
-      title: "Budget et calendrier envisagés",
+      title: "Calendrier et budget envisagés",
       help: "Une estimation suffit. Ça nous permet de vous proposer un plan réaliste dès l'appel.",
       budget: "Budget",
       when: "Démarrage souhaité",
@@ -1011,7 +1011,7 @@ const en: DiagnosticCopy = {
       },
     ],
     s3: {
-      title: "Budget and timeline in mind",
+      title: "Timeline and budget in mind",
       help: "An estimate is enough. It lets us suggest a realistic plan on the call.",
       budget: "Budget",
       when: "Preferred start",

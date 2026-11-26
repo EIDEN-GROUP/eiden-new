@@ -10,7 +10,7 @@ import {
   Plus,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { useTravel } from "@/components/home2/motion";
 import { DiagnosticFunnel, Ticks, useFunnel } from "@/components/diagnostic/qualifier";
 import { FunnelGauge } from "@/components/diagnostic/funnel-gauge";
@@ -416,10 +416,70 @@ function Anchors({ layout, copy, className }: { layout: keyof typeof anchors; co
   );
 }
 
+/**
+ * Plays the untangling on its own once the stage is on screen, and loops while
+ * it stays there: chaos, untangle, hold the order, reset. Drives `--p` (0 → 1)
+ * on the node, the same variable the scroll version used, so the CSS is shared.
+ * Pauses off screen; with reduced motion it rests on the ordered state.
+ */
+function useAutoPlay(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      node.style.setProperty("--p", "1");
+      return;
+    }
+
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    // Seconds: hold chaos, untangle, hold order, rewind.
+    const CHAOS = 1.8, UNTANGLE = 2.4, ORDER = 3.6, REWIND = 1.2;
+    const LOOP = CHAOS + UNTANGLE + ORDER + REWIND;
+    const progressAt = (t: number) => {
+      const s = t % LOOP;
+      if (s < CHAOS) return 0;
+      if (s < CHAOS + UNTANGLE) return ease((s - CHAOS) / UNTANGLE);
+      if (s < CHAOS + UNTANGLE + ORDER) return 1;
+      return 1 - ease((s - CHAOS - UNTANGLE - ORDER) / REWIND);
+    };
+
+    let raf = 0;
+    let last = 0;
+    let elapsed = 0;
+    let running = false;
+
+    const tick = (now: number) => {
+      if (last) elapsed += Math.min(now - last, 100) / 1000;
+      last = now;
+      node.style.setProperty("--p", progressAt(elapsed).toFixed(4));
+      raf = requestAnimationFrame(tick);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !running) {
+          running = true;
+          last = 0;
+          raf = requestAnimationFrame(tick);
+        } else if (!entry.isIntersecting && running) {
+          running = false;
+          cancelAnimationFrame(raf);
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [ref]);
+}
+
 function Convergence({ copy }: { copy: DiagnosticCopy }) {
   const p = copy.problem;
   const stageRef = useRef<HTMLDivElement>(null);
-  useTravel(stageRef, { from: 0.75, to: 0.2 });
+  useAutoPlay(stageRef);
 
   return (
     <section aria-labelledby="diag-problem" className="py-20 sm:py-28 lg:py-32">
@@ -491,12 +551,16 @@ function Convergence({ copy }: { copy: DiagnosticCopy }) {
                     "--mfy": spot.mfy,
                     left: "calc(var(--x) * 1%)",
                     top: "calc(var(--y) * 1%)",
+                    // Idle float while scattered; it settles as they file in.
+                    translate: "0 calc(var(--bob) * (1 - var(--p, 0)))",
+                    animationDelay: `${index * -0.45}s`,
                     transform: `translate(-50%, -50%) translate(calc((var(--fx) - var(--x)) * 1cqw * var(--p, 0)), calc((var(--fy) - var(--y)) * 1cqh * var(--p, 0))) rotate(calc(${spot.r}deg * (1 - var(--p, 0))))`,
                   } as CSSProperties
                 }
                 className={cn(
                   "[--x:var(--mx)] [--y:var(--my)] [--fx:var(--mfx)] [--fy:var(--mfy)]",
                   "sm:[--x:var(--wx)] sm:[--y:var(--wy)] sm:[--fx:var(--wfx)] sm:[--fy:var(--wfy)]",
+                  "motion-safe:[animation:diag-bob_3.2s_ease-in-out_infinite]",
                   "border-ink/8 bg-canvas absolute flex max-w-[44%] items-start gap-2 rounded-2xl border px-3 py-2 shadow-[0_16px_34px_-20px_rgba(18,38,32,0.55)] sm:max-w-[15rem] sm:gap-2.5 sm:px-3.5 sm:py-2.5",
                 )}
               >
