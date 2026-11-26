@@ -30,8 +30,6 @@ export type DiagnosticCopy = {
     help: string;
     privacy: string;
     note: string;
-    signName: string;
-    signRole: string;
     team: string;
   };
   /** The four entry doors, shared by the hero card and the closing section. */
@@ -230,9 +228,7 @@ const fr: DiagnosticCopy = {
     title: "Par quoi commence votre projet ?",
     help: "Choisissez le point de départ. Vous pourrez en ajouter d'autres.",
     privacy: "Vos réponses servent uniquement à préparer l'appel.",
-    note: "Dites-moi par où commencer. Je lis chaque réponse avant de vous appeler.",
-    signName: "Oualid Laati",
-    signRole: "Fondateur · vous répond en personne",
+    note: "Dites-nous par où commencer. Nous lisons chaque réponse avant de vous appeler.",
     team: "Avec toute l'équipe",
   },
   doors: [
@@ -693,9 +689,7 @@ const en: DiagnosticCopy = {
     title: "Where does your project start?",
     help: "Pick a starting point. You can add others next.",
     privacy: "Your answers are only used to prepare the call.",
-    note: "Tell me where to start. I read every answer before I call you.",
-    signName: "Oualid Laati",
-    signRole: "Founder · answers you personally",
+    note: "Tell us where to start. We read every answer before we call you.",
     team: "With the whole team",
   },
   doors: [

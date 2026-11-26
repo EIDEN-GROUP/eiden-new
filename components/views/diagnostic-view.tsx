@@ -211,25 +211,18 @@ function Hero({ copy }: { copy: DiagnosticCopy }) {
         {/* ── The first question, asked by the person who will call you ── */}
         <Reveal delay={0.15} direction="up">
           <div className="bg-canvas text-ink relative rounded-[1.75rem] p-5 shadow-[0_50px_90px_-40px_rgba(0,0,0,0.75)] sm:p-7">
-            {/* Who is asking */}
-            <div className="flex items-center gap-3.5">
-              <span className="relative shrink-0">
-                <span className="relative block size-12 overflow-hidden rounded-full ring-2 ring-gold/70 ring-offset-2 ring-offset-canvas">
-                  <Image src="/work/CEO.png" alt={copy.founder.alt} fill sizes="48px" className="object-cover object-[50%_18%]" />
-                </span>
-                <span aria-hidden className="border-canvas absolute right-0 bottom-0 size-3.5 rounded-full border-2 bg-[#3ccf91]" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="font-display block text-[0.9375rem] leading-tight font-bold">{copy.start.signName}</span>
-                <span className="text-ink/50 block truncate text-[0.8125rem]">{copy.start.signRole}</span>
-              </span>
-              <span className="flex shrink-0 items-center gap-2">
+            {/* Where they are in the funnel */}
+            <div className="flex items-center justify-between gap-4">
+              <span className="flex items-center gap-3">
                 <FunnelGauge step={1} total={4} tone="light" horizontal className="h-5 w-auto" />
-                <span className="font-label text-ink/45 text-[0.6875rem] font-bold tracking-[0.14em]">1/4</span>
+                <span className="font-label text-ink/50 text-[0.6875rem] font-bold tracking-[0.18em] uppercase">
+                  {copy.start.step}
+                </span>
               </span>
+              <span className="text-ink/45 text-[0.8125rem]">{copy.start.time}</span>
             </div>
 
-            {/* His note, handwritten in spirit */}
+            {/* A note from the team, handwritten in spirit */}
             <p className="editorial bg-beige/70 text-ink/80 relative mt-4 rounded-2xl rounded-tl-sm px-4 py-3 text-[1.05rem] leading-snug">
               « {copy.start.note} »
             </p>
