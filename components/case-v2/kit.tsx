@@ -124,7 +124,8 @@ export function CaseV2({
   statement: Say;
   category: Say;
   location?: Say;
-  year: string;
+  /** Omit to leave the year off the header line. */
+  year?: string;
   site?: string;
   socials?: Socials;
   next: NextProject[];
@@ -206,7 +207,8 @@ export function CaseV2({
 
               <p className="font-label text-gold-dk mt-5 text-[0.75rem] leading-relaxed font-bold tracking-[0.16em] uppercase">
                 <span className="block">
-                  {say(category)} · {year}
+                  {say(category)}
+                  {year ? ` · ${year}` : null}
                 </span>
                 {location ? <span className="block">{say(location)}</span> : null}
               </p>

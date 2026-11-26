@@ -26,7 +26,6 @@ type Say = { fr: string; en: string };
 const anton = Anton({ subsets: ["latin"], weight: "400", display: "swap" });
 
 const CLIENT = "Lunja Village";
-const YEAR = "2024";
 const CATEGORY: Say = { fr: "Hôtellerie", en: "Hospitality" };
 const LOCATION: Say = {
   fr: "Imi Ouaddar, Taghazout",
@@ -421,7 +420,6 @@ export function LunjaVillageV2View() {
       statement={HERO.statement}
       category={CATEGORY}
       location={LOCATION}
-      year={YEAR}
       site={SITE}
       socials={SOCIALS}
       next={NEXT_V2}

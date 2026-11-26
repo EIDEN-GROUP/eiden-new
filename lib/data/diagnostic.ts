@@ -80,7 +80,6 @@ export type DiagnosticCopy = {
     unfit: string[];
     ticketKicker: string;
     ticketTitle: string;
-    price: string;
     priceNote: string;
     deliverables: { title: string; text: string }[];
     notes: string[];
@@ -136,7 +135,9 @@ export type DiagnosticCopy = {
     s2: { title: string; help: string };
     stages: Choice<StageKey>[];
     s3: { title: string; help: string; budget: string; when: string };
+    /** Amount bands are built from the visitor's currency; only "unknown" uses its title. */
     budgets: Choice<BudgetKey>[];
+    budgetWords: { under: string; over: string; currency: string };
     whens: Choice<WhenKey>[];
     s4: {
       title: string;
@@ -210,7 +211,7 @@ export const railImages = [
 
 const fr: DiagnosticCopy = {
   badge: { tag: "Offert", text: "Diagnostic de 30 minutes · sans engagement" },
-  response: "Réponse sous 48 h",
+  response: "Réponse sous 8 h",
   hero: {
     titleLead:
       "Vous n'avez pas besoin d'un prestataire de plus. Vous avez besoin que",
@@ -366,7 +367,6 @@ const fr: DiagnosticCopy = {
     ],
     ticketKicker: "Diagnostic · 30 min",
     ticketTitle: "Ce que vous obtenez",
-    price: "0 MAD",
     priceNote: "offert, sans engagement",
     deliverables: [
       {
@@ -386,7 +386,7 @@ const fr: DiagnosticCopy = {
         text: "Envoyé après l'appel. Rien à signer pendant l'échange.",
       },
     ],
-    notes: ["Visio ou téléphone", "FR · EN · Darija", "Réponse sous 48 h"],
+    notes: ["Visio ou téléphone", "FR · EN", "Réponse sous 8 h"],
   },
   expertise: {
     kicker: "Une équipe, quatre expertises",
@@ -473,7 +473,7 @@ const fr: DiagnosticCopy = {
       },
       {
         q: "Et si je ne suis pas à Agadir, ou pas au Maroc ?",
-        a: "Aucun souci. Nous travaillons partout au Maroc et avec des clients à l'international, sur place ou à distance, en français, en anglais ou en darija.",
+        a: "Aucun souci. Nous travaillons partout au Maroc et avec des clients à l'international, sur place ou à distance, en français ou en anglais.",
       },
       {
         q: "Vous occupez-vous du suivi après la livraison ?",
@@ -486,7 +486,7 @@ const fr: DiagnosticCopy = {
     titleLead: "Par quoi commence",
     titleAccent: "votre projet ?",
     lead: "Choisissez un point de départ. 60 secondes pour répondre, 30 minutes pour voir clair.",
-    notes: ["Offert", "Sans engagement", "Réponse sous 48 h"],
+    notes: ["Offert", "Sans engagement", "Réponse sous 8 h"],
   },
   cta: "Réserver mon diagnostic",
   ctaDock: "Réserver mon diagnostic offert",
@@ -571,7 +571,9 @@ const fr: DiagnosticCopy = {
       budget: "Budget",
       when: "Démarrage souhaité",
     },
-    // Qualification buckets in MAD, never shown as prices. Adjust to the real project floor.
+    // Qualification bands, never shown as prices. Amounts per currency live in
+    // lib/currency.ts (budgetBounds); these titles are the MAD fallback.
+    budgetWords: { under: "Moins de", over: "Plus de", currency: "Devise" },
     budgets: [
       { value: "lt30", title: "Moins de 30 000 MAD" },
       { value: "30-80", title: "30 000 – 80 000 MAD" },
@@ -587,7 +589,7 @@ const fr: DiagnosticCopy = {
     ],
     s4: {
       title: "Dernière étape : quand et où vous joindre ?",
-      help: "Choisissez votre créneau de 30 minutes. Nous le confirmons sous 48 h.",
+      help: "Choisissez votre créneau de 30 minutes. Nous le confirmons sous 8 h.",
       slotTitle: "Votre créneau",
       slotNote: "Heure du Maroc (GMT+1) · 30 minutes, en visio ou par téléphone",
       dateLabel: "Date",
@@ -606,7 +608,7 @@ const fr: DiagnosticCopy = {
       message: "Un détail à partager ?",
       messagePlaceholder: "Votre projet en une ou deux phrases",
       optional: "optionnel",
-      reassure: ["Offert et sans engagement", "Aucune donnée partagée", "Réponse sous 48 h"],
+      reassure: ["Offert et sans engagement", "Aucune donnée partagée", "Réponse sous 8 h"],
     },
     errors: {
       name: "Indiquez votre nom pour que l'on sache à qui répondre.",
@@ -618,12 +620,12 @@ const fr: DiagnosticCopy = {
       sendLink: "envoyez-les sur WhatsApp",
     },
     done: {
-      title: (first) => `C'est noté, ${first}. On vous recontacte sous 48 h.`,
+      title: (first) => `C'est noté, ${first}. On vous recontacte sous 8 h.`,
       text: "Votre demande est bien arrivée. Nous préparons l'appel à partir de vos réponses.",
-      slot: (slot) => `Créneau demandé : ${slot}. Nous vous le confirmons sous 48 h.`,
+      slot: (slot) => `Créneau demandé : ${slot}. Nous vous le confirmons sous 8 h.`,
       whatsapp: "Une question en attendant ? WhatsApp",
       steps: [
-        { title: "Sous 48 h", text: "nous vous contactons pour fixer le créneau." },
+        { title: "Sous 8 h", text: "nous vous contactons pour fixer le créneau." },
         {
           title: "Le diagnostic",
           text: "30 minutes en visio ou par téléphone, avec votre situation déjà en tête.",
@@ -673,7 +675,7 @@ const fr: DiagnosticCopy = {
 
 const en: DiagnosticCopy = {
   badge: { tag: "Free", text: "30-minute diagnostic · no commitment" },
-  response: "Reply within 48 h",
+  response: "Reply within 8 h",
   hero: {
     titleLead: "You don't need one more provider. You need",
     titleAccent: "everything to work together.",
@@ -827,7 +829,6 @@ const en: DiagnosticCopy = {
     ],
     ticketKicker: "Diagnostic · 30 min",
     ticketTitle: "What you get",
-    price: "0 MAD",
     priceNote: "free, no commitment",
     deliverables: [
       {
@@ -847,7 +848,7 @@ const en: DiagnosticCopy = {
         text: "Sent after the call. Nothing to sign during it.",
       },
     ],
-    notes: ["Video or phone", "FR · EN · Darija", "Reply within 48 h"],
+    notes: ["Video or phone", "FR · EN", "Reply within 8 h"],
   },
   expertise: {
     kicker: "One team, four areas of expertise",
@@ -934,7 +935,7 @@ const en: DiagnosticCopy = {
       },
       {
         q: "What if I'm not in Agadir, or not in Morocco?",
-        a: "No problem. We work across Morocco and with international clients, on site or remotely, in French, English or Darija.",
+        a: "No problem. We work across Morocco and with international clients, on site or remotely, in French or English.",
       },
       {
         q: "Do you handle follow-up after delivery?",
@@ -947,7 +948,7 @@ const en: DiagnosticCopy = {
     titleLead: "Where does",
     titleAccent: "your project start?",
     lead: "Pick a starting point. 60 seconds to answer, 30 minutes to see clearly.",
-    notes: ["Free", "No commitment", "Reply within 48 h"],
+    notes: ["Free", "No commitment", "Reply within 8 h"],
   },
   cta: "Book my diagnostic",
   ctaDock: "Book my free diagnostic",
@@ -1032,6 +1033,7 @@ const en: DiagnosticCopy = {
       budget: "Budget",
       when: "Preferred start",
     },
+    budgetWords: { under: "Under", over: "Over", currency: "Currency" },
     budgets: [
       { value: "lt30", title: "Under 30,000 MAD" },
       { value: "30-80", title: "30,000 – 80,000 MAD" },
@@ -1047,7 +1049,7 @@ const en: DiagnosticCopy = {
     ],
     s4: {
       title: "Last step: when and how do we reach you?",
-      help: "Pick your 30-minute slot. We confirm it within 48 h.",
+      help: "Pick your 30-minute slot. We confirm it within 8 h.",
       slotTitle: "Your slot",
       slotNote: "Morocco time (GMT+1) · 30 minutes, by video or phone",
       dateLabel: "Date",
@@ -1066,7 +1068,7 @@ const en: DiagnosticCopy = {
       message: "Anything to share?",
       messagePlaceholder: "Your project in one or two sentences",
       optional: "optional",
-      reassure: ["Free, no commitment", "No data shared", "Reply within 48 h"],
+      reassure: ["Free, no commitment", "No data shared", "Reply within 8 h"],
     },
     errors: {
       name: "Add your name so we know who to reply to.",
@@ -1078,12 +1080,12 @@ const en: DiagnosticCopy = {
       sendLink: "send them on WhatsApp",
     },
     done: {
-      title: (first) => `Got it, ${first}. We'll be in touch within 48 h.`,
+      title: (first) => `Got it, ${first}. We'll be in touch within 8 h.`,
       text: "Your request has arrived. We are preparing the call from your answers.",
-      slot: (slot) => `Requested slot: ${slot}. We confirm it within 48 h.`,
+      slot: (slot) => `Requested slot: ${slot}. We confirm it within 8 h.`,
       whatsapp: "A question meanwhile? WhatsApp",
       steps: [
-        { title: "Within 48 h", text: "we contact you to set the time slot." },
+        { title: "Within 8 h", text: "we contact you to set the time slot." },
         {
           title: "The diagnostic",
           text: "30 minutes by video or phone, with your situation already in mind.",

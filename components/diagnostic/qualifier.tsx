@@ -31,6 +31,15 @@ import {
 } from "@/lib/data/diagnostic";
 import { siteConfig } from "@/lib/data/site";
 import { cn } from "@/lib/utils";
+import {
+  budgetBounds,
+  currencies,
+  currencySymbol,
+  formatMoney,
+  setCurrency,
+  useCurrency,
+  type Currency,
+} from "@/lib/currency";
 
 const TOTAL = 4;
 const STORAGE_KEY = "eiden-diagnostic-v1";
@@ -294,8 +303,11 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
     }
   };
 
+  const currency = useCurrency();
+  const budgetTitle = (value: BudgetKey) => budgetLabel(value, currency, locale, q);
+
   const labels = useMemo(() => {
-    const budget = q.budgets.find((b) => b.value === answers.budget)?.title ?? "";
+    const budget = answers.budget ? budgetLabel(answers.budget, currency, locale, q) : "";
     return {
       need: answers.needs.map((n) => q.labels.need[n]).join(", "),
       stage: answers.stage ? q.labels.stage[answers.stage] : "",
@@ -303,7 +315,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
       when: answers.when ? q.labels.when[answers.when] : "",
       slot: formatSlot(answers.date, answers.time, locale),
     };
-  }, [answers, q, locale]);
+  }, [answers, q, locale, currency]);
 
   const summary = () =>
     [
@@ -373,6 +385,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
         needs: answers.needs.join(","),
         stage: answers.stage,
         budget: answers.budget,
+        currency,
         when: answers.when,
         slot: `${answers.date} ${answers.time}`,
       });
@@ -593,7 +606,32 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
                           />
                         ))}
                       </Group>
-                      <Group label={q.s3.budget}>
+                      <Group
+                        label={q.s3.budget}
+                        aside={
+                          <span
+                            role="radiogroup"
+                            aria-label={q.budgetWords.currency}
+                            className="border-ink/12 bg-canvas inline-flex rounded-full border p-0.5"
+                          >
+                            {currencies.map((code) => (
+                              <button
+                                key={code}
+                                type="button"
+                                role="radio"
+                                aria-checked={currency === code}
+                                onClick={() => setCurrency(code)}
+                                className={cn(
+                                  "h-7 min-w-9 rounded-full px-2.5 text-[0.75rem] font-semibold transition-colors duration-300",
+                                  currency === code ? "bg-forest text-canvas" : "text-ink/55 hover:text-ink",
+                                )}
+                              >
+                                {currencySymbol[code]}
+                              </button>
+                            ))}
+                          </span>
+                        }
+                      >
                         {q.budgets.map((option) => (
                           <Option
                             key={option.value}
@@ -601,7 +639,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
                             variant="chip"
                             checked={answers.budget === option.value}
                             onChange={() => pick("budget", option.value)}
-                            title={option.title}
+                            title={budgetTitle(option.value)}
                           />
                         ))}
                       </Group>
@@ -936,12 +974,26 @@ function Step({
   );
 }
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
+/** "Under 3 000 €", "3 000 € – 7 500 €", "Over $20,000"… in the visitor's currency. */
+function budgetLabel(value: BudgetKey, currency: Currency, locale: "fr" | "en", q: DiagnosticCopy["q"]) {
+  if (value === "unknown") return q.budgets.find((b) => b.value === "unknown")?.title ?? "";
+  const [a, b, c] = budgetBounds[currency];
+  const money = (n: number) => formatMoney(n, currency, locale);
+  if (value === "lt30") return `${q.budgetWords.under} ${money(a)}`;
+  if (value === "30-80") return `${money(a)} – ${money(b)}`;
+  if (value === "80-200") return `${money(b)} – ${money(c)}`;
+  return `${q.budgetWords.over} ${money(c)}`;
+}
+
+function Group({ label, aside, children }: { label: string; aside?: ReactNode; children: ReactNode }) {
   return (
     <fieldset className="mt-10 min-w-0 first:mt-0">
-      <legend className="font-label text-ink/45 text-[0.75rem] font-bold tracking-[0.22em] uppercase">
-        {label}
-      </legend>
+      <div className="flex items-center justify-between gap-4">
+        <legend className="font-label text-ink/45 float-left text-[0.75rem] font-bold tracking-[0.22em] uppercase">
+          {label}
+        </legend>
+        {aside}
+      </div>
       <div className="mt-4 flex flex-wrap gap-2.5">{children}</div>
     </fieldset>
   );

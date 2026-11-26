@@ -20,6 +20,7 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { diagnosticCopy, needImages, type DiagnosticCopy } from "@/lib/data/diagnostic";
 import { clientLogos } from "@/lib/data/site";
 import { cn } from "@/lib/utils";
+import { formatMoney, useCurrency } from "@/lib/currency";
 
 /**
  * /diagnostic: a funnel landing page.
@@ -773,6 +774,9 @@ function ReadMore({ label, className }: { label: string; className?: string }) {
 
 function Offer({ copy }: { copy: DiagnosticCopy }) {
   const o = copy.offer;
+  const { locale } = useLanguage();
+  // The free price, shown in the visitor's own currency.
+  const currency = useCurrency();
   return (
     <section id="offre" aria-labelledby="diag-offer" className="py-20 sm:py-28 lg:py-32">
       <div className="container-eiden grid items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
@@ -846,7 +850,7 @@ function Offer({ copy }: { copy: DiagnosticCopy }) {
               </div>
               <div className="text-right">
                 <p className="font-display text-gold text-[2.5rem] leading-none font-extrabold tracking-[-0.04em]">
-                  {o.price}
+                  {formatMoney(0, currency, locale)}
                 </p>
                 <p className="text-canvas/55 mt-1.5 text-[0.8125rem]">{o.priceNote}</p>
               </div>

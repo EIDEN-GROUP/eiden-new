@@ -5,8 +5,8 @@ import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 
 const DAYS_OFFERED = 10;
-/** First bookable day: two days out, so the slot can be confirmed within 48 h. */
-const LEAD_DAYS = 2;
+/** First bookable day: tomorrow, since every request is answered within 8 h. */
+const LEAD_DAYS = 1;
 const MORNING = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30"];
 const AFTERNOON = ["14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"];
 
