@@ -161,14 +161,14 @@ export const en: Dictionary = {
       },
       {
         slug: "web",
-        title: "Web & Applications",
+        title: "Web & Solutions",
         kicker: "The foundation everything else stands on",
         text: "We design digital experiences tailored to your business, your users, and your goals. From corporate websites to custom business platforms, every solution is built to be high-performing, intuitive, and able to evolve alongside your business.",
         deliverables: [
-          "Corporate Websites",
+          "Websites & Web Apps",
           "E-commerce",
-          "Web Apps",
           "Mobile Applications",
+          "CRM",
           "ERP",
           "Custom Solutions",
         ],

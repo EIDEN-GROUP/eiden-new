@@ -167,14 +167,14 @@ export const fr = {
       },
       {
         slug: "web",
-        title: "Web & applications",
+        title: "Web & Solutions",
         kicker: "La fondation sur laquelle tout le reste tient",
         text: "Nous concevons des expériences digitales adaptées à votre activité, vos utilisateurs et vos objectifs. Du site vitrine à la plateforme métier, chaque solution est pensée pour être performante, intuitive et capable d’évoluer avec votre business.",
         deliverables: [
-          "Sites vitrines",
+          "Sites & web-apps",
           "E-commerce",
-          "Web-apps",
           "Applications mobiles",
+          "CRM",
           "ERP",
           "Solutions sur mesure",
         ],
