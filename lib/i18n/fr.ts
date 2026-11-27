@@ -389,8 +389,8 @@ export const fr = {
     items: [
       {
         n: "01",
-        title: "Création web & apps",
-        text: "Sites vitrines, e-commerce, applications mobiles (iOS / Android) et plateformes métier sur mesure.",
+        title: "Web & Solutions",
+        text: "Sites & web-apps, e-commerce, applications mobiles (iOS / Android), CRM, ERP et plateformes métier sur mesure.",
         detail:
           "Nous concevons des solutions digitales rapides et durables : sites ultra-performants, boutiques en ligne, applications natives et outils internes. Le code vous appartient.",
         link: "Découvrir nos solutions",
@@ -836,8 +836,8 @@ export const fr = {
       groups: [
         {
           id: "web",
-          title: "Création web & apps",
-          text: "Sites, boutiques en ligne, applications mobiles et plateformes métier.",
+          title: "Web & Solutions",
+          text: "Sites & web-apps, boutiques en ligne, applications mobiles, CRM, ERP et plateformes métier.",
           deliverables: [
             "Architecture de l'information et maquettes",
             "Design system réutilisable",

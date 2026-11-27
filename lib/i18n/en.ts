@@ -396,8 +396,8 @@ export const en: Dictionary = {
     items: [
       {
         n: "01",
-        title: "Web & app creation",
-        text: "Marketing sites, e-commerce, mobile apps (iOS / Android) and bespoke business platforms.",
+        title: "Web & Solutions",
+        text: "Websites & web apps, e-commerce, mobile apps (iOS / Android), CRM, ERP and bespoke business platforms.",
         detail:
           "We design digital solutions that are fast and built to last: high-performance sites, online stores, native apps and internal tools. The code is yours.",
         link: "Explore our solutions",
@@ -839,8 +839,8 @@ export const en: Dictionary = {
       groups: [
         {
           id: "web",
-          title: "Web & app creation",
-          text: "Sites, online stores, mobile apps and business platforms.",
+          title: "Web & Solutions",
+          text: "Websites & web apps, online stores, mobile apps, CRM, ERP and business platforms.",
           deliverables: [
             "Information architecture and mockups",
             "Reusable design system",

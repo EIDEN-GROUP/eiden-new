@@ -394,9 +394,9 @@ const fr: DiagnosticCopy = {
         tags: ["Positionnement", "Naming", "Identité visuelle", "Direction artistique"],
       },
       {
-        title: "Web & Applications",
+        title: "Web & Solutions",
         text: "Des outils digitaux construits pour un objectif business.",
-        tags: ["Sites", "E-commerce", "Apps web & mobile", "UX/UI"],
+        tags: ["Sites & web-apps", "E-commerce", "Apps mobiles", "CRM", "ERP"],
       },
       {
         title: "SEO, GEO & Acquisition",
@@ -854,9 +854,9 @@ const en: DiagnosticCopy = {
         tags: ["Positioning", "Naming", "Visual identity", "Art direction"],
       },
       {
-        title: "Web & Apps",
+        title: "Web & Solutions",
         text: "Digital tools built for a business goal.",
-        tags: ["Websites", "E-commerce", "Web & mobile apps", "UX/UI"],
+        tags: ["Websites & web apps", "E-commerce", "Mobile apps", "CRM", "ERP"],
       },
       {
         title: "SEO, GEO & Acquisition",
