@@ -6,6 +6,7 @@ import {
 } from "@/lib/emails/contact-templates";
 import { emailConfig, getTransporter } from "@/lib/emails/transporter";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
+import { emailDomainAcceptsMail } from "@/lib/email-domain";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -99,7 +100,8 @@ export async function POST(request: Request) {
 
   // Origin check: reject cross-origin form submissions.
   const origin = request.headers.get("origin") ?? "";
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+  // Browsers always send Origin on a fetch POST; scripts often omit it.
+  if (!ALLOWED_ORIGINS.includes(origin)) {
     auditLog("origin_rejected", ip, { origin });
     return NextResponse.json({ ok: true });
   }
@@ -125,6 +127,7 @@ export async function POST(request: Request) {
   if (!data.company) errors.company = "required";
   if (!data.email) errors.email = "required";
   else if (!EMAIL_RE.test(data.email)) errors.email = "invalid";
+  else if (!(await emailDomainAcceptsMail(data.email))) errors.email = "invalid";
   if (!data.phone) {
     if (isDiagnostic) data.phone = "-";
     else errors.phone = "required";

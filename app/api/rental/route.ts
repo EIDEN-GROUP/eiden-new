@@ -6,6 +6,7 @@ import {
 } from "@/lib/emails/rental-templates";
 import { emailConfig, getTransporter } from "@/lib/emails/transporter";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
+import { emailDomainAcceptsMail } from "@/lib/email-domain";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -76,7 +77,8 @@ export async function POST(request: Request) {
   }
 
   const origin = request.headers.get("origin") ?? "";
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+  // Browsers always send Origin on a fetch POST; scripts often omit it.
+  if (!ALLOWED_ORIGINS.includes(origin)) {
     auditLog("origin_rejected", ip, { origin });
     return NextResponse.json({ ok: true });
   }
@@ -118,6 +120,7 @@ export async function POST(request: Request) {
   else if (!NAME_RE.test(payload.name)) errors.name = "invalid";
   if (!payload.email) errors.email = "required";
   else if (!EMAIL_RE.test(payload.email)) errors.email = "invalid";
+  else if (!(await emailDomainAcceptsMail(payload.email))) errors.email = "invalid";
   if (!payload.phone) errors.phone = "required";
   else if (!PHONE_RE.test(payload.phone)) errors.phone = "invalid";
   if (!payload.packageName) errors.packageName = "required";

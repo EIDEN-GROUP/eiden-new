@@ -406,7 +406,13 @@ function ReservationForm({
       });
       const json = (await response.json().catch(() => null)) as {
         ok?: boolean;
+        errors?: { email?: string };
       } | null;
+      // Server-side check: the address's domain cannot receive mail.
+      if (json?.errors?.email) {
+        setErrors((current) => ({ ...current, email: "✕" }));
+        return;
+      }
       if (!response.ok || !json?.ok) throw new Error("send_failed");
       form.reset();
       setPackageIndex(1);

@@ -376,7 +376,15 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
           website: (dialogRef.current?.querySelector<HTMLInputElement>("#dq-website")?.value ?? ""),
         }),
       });
-      const json = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        errors?: { email?: string };
+      } | null;
+      // Server-side check: the address's domain cannot receive mail.
+      if (json?.errors?.email) {
+        setErrors((current) => ({ ...current, email: q.errors.email }));
+        return;
+      }
       if (!res.ok || !json?.ok) throw new Error("send_failed");
       setSent(true);
       writeStored(null);

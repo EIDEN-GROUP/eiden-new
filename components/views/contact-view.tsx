@@ -94,7 +94,13 @@ export function ContactView() {
       });
       const json = (await res.json().catch(() => null)) as {
         ok?: boolean;
+        errors?: { email?: string };
       } | null;
+      // Server-side check: the address's domain cannot receive mail.
+      if (json?.errors?.email) {
+        setErrors((current) => ({ ...current, email: form.invalidEmail }));
+        return;
+      }
       if (!res.ok || !json?.ok) throw new Error("send_failed");
       currentForm.reset();
       setSubjectIndex(0);
