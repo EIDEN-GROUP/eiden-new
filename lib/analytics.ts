@@ -12,7 +12,11 @@
  */
 
 export const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID?.trim() ?? "";
-export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() ?? "";
+/* Container IDs are public. Production falls back to the live container so
+   a deploy without the env var still measures; dev stays silent unless set. */
+export const GTM_ID =
+  process.env.NEXT_PUBLIC_GTM_ID?.trim() ||
+  (process.env.NODE_ENV === "production" ? "GTM-WBFXGJ49" : "");
 export const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID?.trim() ?? "";
 
 export const CONSENT_STORAGE_KEY = "eiden-consent-v1";
