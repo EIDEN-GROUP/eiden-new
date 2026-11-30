@@ -240,9 +240,9 @@ const fr: DiagnosticCopy = {
     },
     {
       value: "web",
-      title: "Mon site ou mon application",
-      hint: "Site, e-commerce, outil sur mesure",
-      short: "Site, app, e-commerce",
+      title: "Mon site ou ma solution",
+      hint: "Site & web-app, e-commerce, CRM, ERP, outil sur mesure",
+      short: "Site, e-commerce, CRM, ERP",
     },
     {
       value: "acquisition",
@@ -521,8 +521,8 @@ const fr: DiagnosticCopy = {
       },
       {
         value: "web",
-        title: "Mon site ou mon application",
-        hint: "Site, e-commerce, application web ou mobile",
+        title: "Mon site ou ma solution",
+        hint: "Site & web-app, e-commerce, app mobile, CRM, ERP",
       },
       {
         value: "acquisition",
@@ -701,9 +701,9 @@ const en: DiagnosticCopy = {
     },
     {
       value: "web",
-      title: "My website or app",
-      hint: "Website, e-commerce, custom tool",
-      short: "Website, app, e-commerce",
+      title: "My website or solution",
+      hint: "Website & web app, e-commerce, CRM, ERP, custom tool",
+      short: "Website, e-commerce, CRM, ERP",
     },
     {
       value: "acquisition",
@@ -981,8 +981,8 @@ const en: DiagnosticCopy = {
       },
       {
         value: "web",
-        title: "My website or app",
-        hint: "Website, e-commerce, web or mobile app",
+        title: "My website or solution",
+        hint: "Website & web app, e-commerce, mobile app, CRM, ERP",
       },
       {
         value: "acquisition",
