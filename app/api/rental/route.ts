@@ -7,6 +7,7 @@ import {
 import { emailConfig, getTransporter } from "@/lib/emails/transporter";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
 import { emailDomainAcceptsMail } from "@/lib/email-domain";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -81,6 +82,12 @@ export async function POST(request: Request) {
   if (!ALLOWED_ORIGINS.includes(origin)) {
     auditLog("origin_rejected", ip, { origin });
     return NextResponse.json({ ok: true });
+  }
+
+  // Cloudflare Turnstile: the check bots running scripts can't fake.
+  if ((await verifyTurnstile(body.turnstileToken, ip)) === "failed") {
+    auditLog("turnstile_failed", ip);
+    return NextResponse.json({ ok: false, error: "verification_failed" }, { status: 403 });
   }
 
   const locale = body.locale === "en" ? "en" : "fr";

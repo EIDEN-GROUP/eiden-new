@@ -1,5 +1,6 @@
 "use client";
 
+import { useTurnstile } from "@/components/ui/turnstile";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowUpRight, CalendarClock, Mail, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ export function ContactView() {
   const [subjectIndex, setSubjectIndex] = useState(0);
   const [formLoadedAt] = useState(() => Date.now());
   const jsChallenge = String(formLoadedAt);
+  const { attach: attachTurnstile, getToken: getTurnstileToken, reset: resetTurnstile } = useTurnstile();
   const [csrfToken] = useState(() =>
     typeof window !== "undefined"
       ? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
@@ -90,6 +92,7 @@ export function ContactView() {
           formLoadedAt,
           jsChallenge,
           csrfToken,
+          turnstileToken: await getTurnstileToken(),
         }),
       });
       const json = (await res.json().catch(() => null)) as {
@@ -110,6 +113,7 @@ export function ContactView() {
       setFailed(true);
     } finally {
       setSending(false);
+      resetTurnstile();
     }
   };
 
@@ -318,6 +322,7 @@ export function ContactView() {
                 <input type="hidden" name="formLoadedAt" value={formLoadedAt} />
                 <input type="hidden" name="jsChallenge" value={jsChallenge} />
                 <input type="hidden" name="csrfToken" value={csrfToken} />
+                <div ref={attachTurnstile} />
 
 
 

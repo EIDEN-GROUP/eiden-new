@@ -1,5 +1,6 @@
 "use client";
 
+import { useTurnstile } from "@/components/ui/turnstile";
 import {
   useCallback,
   useEffect,
@@ -332,6 +333,7 @@ function ReservationForm({
   const [failed, setFailed] = useState(false);
   const [sending, setSending] = useState(false);
   const [formLoadedAt] = useState(() => Date.now());
+  const { attach: attachTurnstile, getToken: getTurnstileToken, reset: resetTurnstile } = useTurnstile();
   const [csrfToken] = useState(() =>
     typeof window !== "undefined"
       ? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
@@ -402,6 +404,7 @@ function ReservationForm({
           formLoadedAt,
           jsChallenge: String(formLoadedAt),
           csrfToken,
+          turnstileToken: await getTurnstileToken(),
         }),
       });
       const json = (await response.json().catch(() => null)) as {
@@ -428,6 +431,7 @@ function ReservationForm({
       setFailed(true);
     } finally {
       setSending(false);
+      resetTurnstile();
     }
   };
 
@@ -584,6 +588,7 @@ function ReservationForm({
       <input type="hidden" name="formLoadedAt" value={formLoadedAt} />
       <input type="hidden" name="jsChallenge" value={String(formLoadedAt)} />
       <input type="hidden" name="csrfToken" value={csrfToken} />
+      <div ref={attachTurnstile} />
       <div className="form-actions">
         <button className="btn btn-dark" type="submit" disabled={sending}>
           {sending ? copy.form.sending : copy.form.submit}

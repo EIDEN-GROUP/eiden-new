@@ -1,5 +1,6 @@
 "use client";
 
+import { useTurnstile } from "@/components/ui/turnstile";
 import {
   createContext,
   useCallback,
@@ -140,6 +141,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
   const [sent, setSent] = useState(false);
   const [openedAt, setOpenedAt] = useState(0);
   const [csrfToken, setCsrfToken] = useState("");
+  const { attach: attachTurnstile, getToken: getTurnstileToken, reset: resetTurnstile } = useTurnstile();
 
   const lastFocus = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -373,6 +375,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
           formLoadedAt: openedAt,
           jsChallenge: String(openedAt),
           csrfToken,
+          turnstileToken: await getTurnstileToken(),
           website: (dialogRef.current?.querySelector<HTMLInputElement>("#dq-website")?.value ?? ""),
         }),
       });
@@ -402,6 +405,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
       setFailed(true);
     } finally {
       setSending(false);
+      resetTurnstile();
     }
   };
 
@@ -778,6 +782,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
                         aria-hidden="true"
                         className="absolute top-0 left-[-9999px] h-px w-px overflow-hidden"
                       />
+                      <div ref={attachTurnstile} className="mt-4" />
 
                       <Ticks items={q.s4.reassure} className="mt-8" />
 
