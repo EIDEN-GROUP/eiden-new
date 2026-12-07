@@ -333,7 +333,7 @@ function ReservationForm({
   const [failed, setFailed] = useState(false);
   const [sending, setSending] = useState(false);
   const [formLoadedAt] = useState(() => Date.now());
-  const { attach: attachTurnstile, getToken: getTurnstileToken, reset: resetTurnstile } = useTurnstile();
+  const { attach: attachTurnstile, getToken: getTurnstileToken, reset: resetTurnstile } = useTurnstile({ action: "rental" });
   const [csrfToken] = useState(() =>
     typeof window !== "undefined"
       ? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`

@@ -8,6 +8,8 @@ import { emailConfig, getTransporter } from "@/lib/emails/transporter";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
 import { emailDomainAcceptsMail } from "@/lib/email-domain";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { looksLikeSpam } from "@/lib/spam";
+import { isAllowedOrigin } from "@/lib/origins";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,13 +17,8 @@ export const dynamic = "force-dynamic";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[\d\s()+.-]{7,30}$/;
 const NAME_RE = /^[a-zA-ZÀ-ÿ\s'-]{2,120}$/;
-const ALLOWED_ORIGINS = [
-  "https://www.eiden-group.com",
-  "https://eiden-group.com",
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-  "https://marouanes-macbook-pro.tail17d4b9.ts.net",
-];
+const MAX_BODY_BYTES = 32_000;
+const SEC_FETCH_SITES = new Set(["same-origin", "same-site", "none"]);
 
 function clean(value: unknown, max: number): string {
   return String(value ?? "")
@@ -46,9 +43,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
   }
 
+  // Only JSON is accepted; an HTML form post cannot reach this parser.
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+    auditLog("unsupported_media_type", ip);
+    return NextResponse.json({ ok: false, error: "unsupported_media_type" }, { status: 415 });
+  }
+
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      auditLog("payload_too_large", ip, { bytes: raw.length });
+      return NextResponse.json({ ok: false, error: "payload_too_large" }, { status: 413 });
+    }
+    body = JSON.parse(raw) as Record<string, unknown>;
   } catch {
     auditLog("bad_request", ip);
     return NextResponse.json({ ok: false, error: "bad_request" }, { status: 400 });
@@ -77,15 +85,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const origin = request.headers.get("origin") ?? "";
+  const origin = request.headers.get("origin");
   // Browsers always send Origin on a fetch POST; scripts often omit it.
-  if (!ALLOWED_ORIGINS.includes(origin)) {
-    auditLog("origin_rejected", ip, { origin });
-    return NextResponse.json({ ok: true });
+  if (!isAllowedOrigin(origin)) {
+    auditLog("origin_rejected", ip, { origin: origin ?? "(missing)" });
+    return NextResponse.json({ ok: false, error: "origin_not_allowed" }, { status: 403 });
   }
 
-  // Cloudflare Turnstile: the check bots running scripts can't fake.
-  if ((await verifyTurnstile(body.turnstileToken, ip)) === "failed") {
+  // Defence in depth: if the browser reports a cross-site initiator, drop it.
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && !SEC_FETCH_SITES.has(fetchSite)) {
+    auditLog("cross_site_rejected", ip, { fetchSite });
+    return NextResponse.json({ ok: false, error: "origin_not_allowed" }, { status: 403 });
+  }
+
+  // Cloudflare Turnstile: the check bots running scripts can't fake. The token
+  // must be valid, minted for the rental surface, and come from an approved host.
+  if ((await verifyTurnstile(body.turnstileToken, ip, "rental")) === "failed") {
     auditLog("turnstile_failed", ip);
     return NextResponse.json({ ok: false, error: "verification_failed" }, { status: 403 });
   }
@@ -121,6 +137,28 @@ export async function POST(request: Request) {
     message: cleanMultiline(body.message, 4000),
     locale,
   };
+
+  if (payload.email && isRateLimited(`rental-email:${payload.email}`, 3, 60 * 60 * 1000)) {
+    auditLog("email_rate_limited", ip, { email: payload.email });
+    return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  }
+
+  const spam = looksLikeSpam({
+    name: payload.name,
+    company: payload.company,
+    email: payload.email,
+    subject: payload.packageName,
+    subjectDetail: payload.sessions.map((session) => session.timeLabel).join(" "),
+    message: payload.message,
+  });
+  if (spam.spam) {
+    auditLog("spam_detected", ip, {
+      score: spam.score,
+      reasons: spam.reasons,
+      email: payload.email,
+    });
+    return NextResponse.json({ ok: true });
+  }
 
   const errors: Record<string, string> = {};
   if (!payload.name) errors.name = "required";

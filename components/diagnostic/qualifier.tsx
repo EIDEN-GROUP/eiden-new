@@ -141,7 +141,7 @@ export function DiagnosticFunnel({ children }: { children: ReactNode }) {
   const [sent, setSent] = useState(false);
   const [openedAt, setOpenedAt] = useState(0);
   const [csrfToken, setCsrfToken] = useState("");
-  const { attach: attachTurnstile, getToken: getTurnstileToken, reset: resetTurnstile } = useTurnstile();
+  const { attach: attachTurnstile, getToken: getTurnstileToken, reset: resetTurnstile } = useTurnstile({ action: "diagnostic" });
 
   const lastFocus = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);

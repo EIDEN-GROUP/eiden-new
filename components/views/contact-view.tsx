@@ -34,7 +34,7 @@ export function ContactView() {
   const [subjectIndex, setSubjectIndex] = useState(0);
   const [formLoadedAt] = useState(() => Date.now());
   const jsChallenge = String(formLoadedAt);
-  const { attach: attachTurnstile, getToken: getTurnstileToken, reset: resetTurnstile } = useTurnstile();
+  const { attach: attachTurnstile, getToken: getTurnstileToken, reset: resetTurnstile } = useTurnstile({ action: "contact" });
   const [csrfToken] = useState(() =>
     typeof window !== "undefined"
       ? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`

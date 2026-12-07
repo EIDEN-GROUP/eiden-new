@@ -2,6 +2,8 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Do not advertise the framework version in every response.
+  poweredByHeader: false,
   // Pin the workspace root: a stray lockfile in the user's home directory
   // otherwise makes Turbopack guess wrong.
   turbopack: {
@@ -22,6 +24,28 @@ const nextConfig: NextConfig = {
   },
   headers() {
     return [
+      {
+        // Baseline hardening for every response. No script/style CSP yet:
+        // the site relies on inline styles and third-party widgets, and a
+        // wrong directive there takes the pages down.
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+          },
+          { key: "X-DNS-Prefetch-Control", value: "on" },
+          { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+          },
+        ],
+      },
       {
         /* /rental is the commercial rental page — let engines use the full
            page in snippets and large image previews. */

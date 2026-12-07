@@ -25,9 +25,27 @@ export function isRateLimited(key: string, limit = 5, windowMs = 10 * 60 * 1000)
 }
 
 export function clientIp(headers: Headers): string {
+  /* Trust only a header the edge actually sets. A client can send
+     cf-connecting-ip or x-real-ip itself, so those are used only when the
+     matching edge is present. TRUSTED_IP_HEADER overrides everything for
+     hosts behind another proxy. */
+  const override = process.env.TRUSTED_IP_HEADER?.trim().toLowerCase();
+  if (override) {
+    return headers.get(override)?.split(",")[0]?.trim() || "unknown";
+  }
+  if (process.env.VERCEL) {
+    return (
+      headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+      headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      "unknown"
+    );
+  }
+  if (headers.get("cf-ray")) {
+    return headers.get("cf-connecting-ip")?.trim() || "unknown";
+  }
   return (
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     headers.get("x-real-ip")?.trim() ||
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown"
   );
 }

@@ -6,11 +6,28 @@ import { useCallback, useEffect, useRef } from "react";
    only shows a click-box when Cloudflare is unsure. Without a site key the
    hook is a no-op and the server skips the check (it needs the secret too). */
 
-/* Site keys are public. Production defaults to the eiden-group.com widget;
-   it refuses other hostnames, so dev stays off unless the env var is set. */
+/* Site keys are public. This is the EIDEN GROUP widget; it only issues tokens
+   for hostnames registered on it, so dev works only when the widget lists
+   localhost + 127.0.0.1. */
 export const TURNSTILE_SITE_KEY =
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
-  (process.env.NODE_ENV === "production" ? "0x4AAAAAAGa9L4TLyxek-NLb" : "");
+  "0x4AAAAAAGkgku7qKDaE43mt";
+
+/* The widget only issues tokens for its registered hostnames. Gating the
+   script on them stops localhost and the Funnel from waiting for a challenge
+   that will never render. Override with NEXT_PUBLIC_TURNSTILE_HOSTS. */
+const TURNSTILE_HOSTS = (
+  process.env.NEXT_PUBLIC_TURNSTILE_HOSTS?.trim() ||
+  "eiden-group.com,www.eiden-group.com"
+)
+  .split(",")
+  .map((host) => host.trim().toLowerCase())
+  .filter(Boolean);
+
+function hostCovered(): boolean {
+  if (typeof window === "undefined") return true;
+  return TURNSTILE_HOSTS.includes(window.location.hostname.toLowerCase());
+}
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
@@ -48,12 +65,20 @@ function loadTurnstile(): Promise<TurnstileApi> {
  * Usage: put `<div ref={turnstile.attach} />` near the submit button, then
  * `await turnstile.getToken()` in the submit handler and `turnstile.reset()`
  * after every attempt (tokens are single-use).
+ *
+ * `action` labels the surface (1-32 chars: letters, digits, `_` or `-`). The
+ * server compares it against the action it expects, so a token minted for the
+ * contact form cannot be replayed against the rental one.
  */
-export function useTurnstile() {
+export function useTurnstile({ action = "submit" }: { action?: string } = {}) {
   const elRef = useRef<HTMLDivElement | null>(null);
   const widgetRef = useRef<string | null>(null);
   const tokenRef = useRef("");
   const waitersRef = useRef<((token: string) => void)[]>([]);
+  /* Set when the script or the widget fails (blocked extension, wrong
+     hostname, offline). Without it every submit would sit out the full
+     timeout waiting for a token that cannot arrive. */
+  const erroredRef = useRef(false);
 
   const settle = useCallback((token: string) => {
     tokenRef.current = token;
@@ -61,6 +86,13 @@ export function useTurnstile() {
     const waiters = waitersRef.current;
     waitersRef.current = [];
     for (const resolve of waiters) resolve(token);
+  }, []);
+
+  const fail = useCallback(() => {
+    erroredRef.current = true;
+    const waiters = waitersRef.current;
+    waitersRef.current = [];
+    for (const resolve of waiters) resolve("");
   }, []);
 
   const mount = useCallback(
@@ -74,24 +106,27 @@ export function useTurnstile() {
         tokenRef.current = "";
         return;
       }
-      if (!TURNSTILE_SITE_KEY || widgetRef.current) return;
+      if (!TURNSTILE_SITE_KEY || !hostCovered() || widgetRef.current) return;
+      erroredRef.current = false;
       loadTurnstile()
         .then((api) => {
           if (elRef.current !== el || widgetRef.current) return;
           widgetRef.current = api.render(el, {
             sitekey: TURNSTILE_SITE_KEY,
+            action,
             appearance: "interaction-only",
             language: "auto",
             callback: (token: string) => settle(token),
             "expired-callback": () => settle(""),
-            "error-callback": () => settle(""),
+            "error-callback": fail,
           });
         })
         .catch(() => {
           /* Blocked script: submit goes out without a token, server decides. */
+          fail();
         });
     },
-    [settle],
+    [settle, fail, action],
   );
 
   useEffect(
@@ -103,8 +138,9 @@ export function useTurnstile() {
   );
 
   /** Resolves with the token, waiting up to `timeoutMs` for the check to finish. */
-  const getToken = useCallback((timeoutMs = 15000): Promise<string> => {
+  const getToken = useCallback((timeoutMs = 10000): Promise<string> => {
     if (!TURNSTILE_SITE_KEY || tokenRef.current) return Promise.resolve(tokenRef.current);
+    if (!hostCovered() || erroredRef.current) return Promise.resolve("");
     return new Promise((resolve) => {
       const timer = setTimeout(() => resolve(tokenRef.current), timeoutMs);
       waitersRef.current.push((token) => {

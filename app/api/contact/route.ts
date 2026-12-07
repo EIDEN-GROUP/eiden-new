@@ -8,6 +8,8 @@ import { emailConfig, getTransporter } from "@/lib/emails/transporter";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
 import { emailDomainAcceptsMail } from "@/lib/email-domain";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { looksLikeSpam } from "@/lib/spam";
+import { isAllowedOrigin } from "@/lib/origins";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,11 +17,8 @@ export const dynamic = "force-dynamic";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[\d\s()+-]{7,20}$/;
 const NAME_RE = /^[a-zA-ZÀ-ÿ\s'-]{2,120}$/;
-const ALLOWED_ORIGINS = [
-  "https://www.eiden-group.com",
-  "https://eiden-group.com",
-  "http://localhost:3000",
-];
+const MAX_BODY_BYTES = 32_000;
+const SEC_FETCH_SITES = new Set(["same-origin", "same-site", "none"]);
 
 function clean(value: unknown, max: number): string {
   return String(value ?? "")
@@ -63,9 +62,20 @@ export async function POST(request: Request) {
     );
   }
 
+  // Only JSON is accepted; an HTML form post cannot reach this parser.
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+    auditLog("unsupported_media_type", ip);
+    return NextResponse.json({ ok: false, error: "unsupported_media_type" }, { status: 415 });
+  }
+
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      auditLog("payload_too_large", ip, { bytes: raw.length });
+      return NextResponse.json({ ok: false, error: "payload_too_large" }, { status: 413 });
+    }
+    body = JSON.parse(raw) as Record<string, unknown>;
   } catch {
     auditLog("bad_request", ip);
     return NextResponse.json({ ok: false, error: "bad_request" }, { status: 400 });
@@ -100,23 +110,36 @@ export async function POST(request: Request) {
   }
 
   // Origin check: reject cross-origin form submissions.
-  const origin = request.headers.get("origin") ?? "";
+  const origin = request.headers.get("origin");
   // Browsers always send Origin on a fetch POST; scripts often omit it.
-  if (!ALLOWED_ORIGINS.includes(origin)) {
-    auditLog("origin_rejected", ip, { origin });
-    return NextResponse.json({ ok: true });
+  if (!isAllowedOrigin(origin)) {
+    auditLog("origin_rejected", ip, { origin: origin ?? "(missing)" });
+    return NextResponse.json({ ok: false, error: "origin_not_allowed" }, { status: 403 });
   }
 
-  // Cloudflare Turnstile: the check bots running scripts can't fake.
-  if ((await verifyTurnstile(body.turnstileToken, ip)) === "failed") {
+  // Defence in depth: if the browser reports a cross-site initiator, drop it.
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && !SEC_FETCH_SITES.has(fetchSite)) {
+    auditLog("cross_site_rejected", ip, { fetchSite });
+    return NextResponse.json({ ok: false, error: "origin_not_allowed" }, { status: 403 });
+  }
+
+  // The /diagnostic funnel keeps company and phone optional to stay short;
+  // the contact form still requires both. Needed here so the token's action
+  // can be matched to the surface that minted it.
+  const isDiagnostic = body.source === "diagnostic";
+
+  // Cloudflare Turnstile: the check bots running scripts can't fake. The token
+  // must be valid, minted for this surface, and come from an approved host.
+  if (
+    (await verifyTurnstile(body.turnstileToken, ip, isDiagnostic ? "diagnostic" : "contact")) ===
+    "failed"
+  ) {
     auditLog("turnstile_failed", ip);
     return NextResponse.json({ ok: false, error: "verification_failed" }, { status: 403 });
   }
 
   const locale = body.locale === "en" ? "en" : "fr";
-  // The /diagnostic funnel keeps company and phone optional to stay short;
-  // the contact form still requires both.
-  const isDiagnostic = body.source === "diagnostic";
   const data: ContactPayload = {
     name: clean(body.name, 120),
     company: clean(body.company, 160) || (isDiagnostic ? "-" : ""),
@@ -127,6 +150,32 @@ export async function POST(request: Request) {
     message: cleanMultiline(body.message, 4000),
     locale,
   };
+
+  // One sender should not be able to fill the inbox, even across fresh IPs.
+  if (data.email && isRateLimited(`contact-email:${data.email}`, 3, 60 * 60 * 1000)) {
+    auditLog("email_rate_limited", ip, { email: data.email });
+    return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  }
+
+  // Content gate before the DNS lookup: drop obvious junk without spending a
+  // resolver call on it. Bots get a success response so they do not retry.
+  const spam = looksLikeSpam({
+    name: data.name,
+    company: data.company,
+    email: data.email,
+    subject: data.subject,
+    subjectDetail: data.subjectDetail,
+    message: data.message,
+    source: isDiagnostic ? "diagnostic" : "contact",
+  });
+  if (spam.spam) {
+    auditLog("spam_detected", ip, {
+      score: spam.score,
+      reasons: spam.reasons,
+      email: data.email,
+    });
+    return NextResponse.json({ ok: true });
+  }
 
   const errors: Record<string, string> = {};
   if (!data.name) errors.name = "required";
@@ -140,14 +189,6 @@ export async function POST(request: Request) {
     else errors.phone = "required";
   } else if (!PHONE_RE.test(data.phone)) errors.phone = "invalid";
   if (!data.subject) errors.subject = "required";
-
-  // Message content check: reject if it looks like spam (too many links).
-  const messageStr = data.message ?? "";
-  const linkCount = (messageStr.match(/https?:\/\//g) ?? []).length;
-  if (linkCount > 5) {
-    auditLog("spam_detected", ip, { linkCount });
-    return NextResponse.json({ ok: true });
-  }
 
   if (Object.keys(errors).length > 0) {
     auditLog("validation_failed", ip, { errors });
