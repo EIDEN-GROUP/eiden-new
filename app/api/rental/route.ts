@@ -10,6 +10,7 @@ import { emailDomainAcceptsMail } from "@/lib/email-domain";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { looksLikeSpam } from "@/lib/spam";
 import { isAllowedOrigin } from "@/lib/origins";
+import { timeTrapOk } from "@/lib/form-guards";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,11 +69,8 @@ export async function POST(request: Request) {
   }
 
   const formLoadedAt = Number(body.formLoadedAt);
-  const now = Date.now();
   if (
-    !formLoadedAt ||
-    formLoadedAt > now ||
-    now - formLoadedAt < 1500 ||
+    !timeTrapOk(formLoadedAt, Date.now()) ||
     String(body.jsChallenge ?? "") !== String(formLoadedAt)
   ) {
     auditLog("time_trap_failed", ip);

@@ -10,6 +10,7 @@ import { emailDomainAcceptsMail } from "@/lib/email-domain";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { looksLikeSpam } from "@/lib/spam";
 import { isAllowedOrigin } from "@/lib/origins";
+import { timeTrapOk } from "@/lib/form-guards";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -91,13 +92,7 @@ export async function POST(request: Request) {
   // Silently accept to avoid tipping off bots that they've been detected.
   const formLoadedAt = Number(body.formLoadedAt);
   const jsChallenge = String(body.jsChallenge ?? "");
-  const now = Date.now();
-  if (
-    !formLoadedAt ||
-    formLoadedAt > now ||
-    now - formLoadedAt < 2000 ||
-    jsChallenge !== String(formLoadedAt)
-  ) {
+  if (!timeTrapOk(formLoadedAt, Date.now()) || jsChallenge !== String(formLoadedAt)) {
     auditLog("time_trap_or_js_challenge_failed", ip);
     return NextResponse.json({ ok: true });
   }
