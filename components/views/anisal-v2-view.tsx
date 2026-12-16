@@ -15,6 +15,9 @@ import {
   type NextProject,
   type Say,
 } from "@/components/case-v2/kit";
+import { WorkChapter, withExtra, withWorkChapter } from "@/components/case-v2/parts";
+import { WORK_PARTS } from "@/lib/data/work-parts";
+import type { WorkExtra } from "@/lib/work-feed";
 
 const CLIENT = "Anisal";
 const YEAR = "2025";
@@ -186,12 +189,14 @@ const CHAPTERS = [
   { id: "impact", label: { fr: "L'impact", en: "The impact" } },
 ];
 
-export function AnisalV2View() {
+export function AnisalV2View({ extra }: { extra?: WorkExtra }) {
   const say = useSay();
+  const parts = withExtra(WORK_PARTS["anisal"], extra);
+  const chapters = withWorkChapter(CHAPTERS, parts);
 
   return (
     <CaseV2
-      chapters={CHAPTERS}
+      chapters={chapters}
       client={CLIENT}
       statement={HERO.statement}
       category={CATEGORY}
@@ -245,6 +250,8 @@ export function AnisalV2View() {
         <Caption index={5} title={say(IMPACT.title)} />
         <OutcomePanel image={HERO.image} alt={say(HERO.alt)} items={IMPACT.outcomes.map(say)} />
       </Chapter>
+
+      <WorkChapter index={chapters.length - 1} client="Anisal" parts={parts} />
     </CaseV2>
   );
 }

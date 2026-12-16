@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { MadaefV2View } from "@/components/views/madaef-v2-view";
 
 const description =
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function MadaefPage() {
-  return <MadaefV2View />;
+export default async function MadaefPage() {
+  const extra = await getWorkExtra("madaef", "Madaef");
+  return <MadaefV2View extra={extra} />;
 }

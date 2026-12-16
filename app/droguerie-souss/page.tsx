@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { notFound } from "next/navigation";
 import { DroguerieSoussV2View } from "@/components/views/droguerie-souss-v2-view";
 
@@ -15,9 +16,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DroguerieSoussPage() {
+export default async function DroguerieSoussPage() {
   // Hidden from the frontend without deleting anything: the view below stays
   // on disk. Restore the page by removing this line.
   notFound();
-  return <DroguerieSoussV2View />;
+  const extra = await getWorkExtra("droguerie-souss", "Droguerie Souss");
+  return <DroguerieSoussV2View extra={extra} />;
 }

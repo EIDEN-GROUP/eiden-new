@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { ChilloutLoungeV2View } from "@/components/views/chillout-lounge-v2-view";
 
 const description =
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ChilloutLoungePage() {
-  return <ChilloutLoungeV2View />;
+export default async function ChilloutLoungePage() {
+  const extra = await getWorkExtra("chillout-lounge", "Chillout Lounge");
+  return <ChilloutLoungeV2View extra={extra} />;
 }

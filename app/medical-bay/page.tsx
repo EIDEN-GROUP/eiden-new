@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { notFound } from "next/navigation";
 import { MedicalBayV2View } from "@/components/views/medical-bay-v2-view";
 
@@ -15,9 +16,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function MedicalBayPage() {
+export default async function MedicalBayPage() {
   // Hidden from the frontend without deleting anything: the view below stays
   // on disk. Restore the page by removing this line.
   notFound();
-  return <MedicalBayV2View />;
+  const extra = await getWorkExtra("medical-bay", "Medical Bay");
+  return <MedicalBayV2View extra={extra} />;
 }

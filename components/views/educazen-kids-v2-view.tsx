@@ -18,6 +18,9 @@ import {
   type NextProject,
   type Say,
 } from "@/components/case-v2/kit";
+import { WorkChapter, withExtra, withWorkChapter } from "@/components/case-v2/parts";
+import { WORK_PARTS } from "@/lib/data/work-parts";
+import type { WorkExtra } from "@/lib/work-feed";
 import type { PaletteStory } from "@/lib/data/projects/types";
 
 const CLIENT = "EducazenKids";
@@ -314,12 +317,14 @@ const CHAPTERS = [
   { id: "impact", label: { fr: "L'impact", en: "The impact" } },
 ];
 
-export function EducazenKidsV2View() {
+export function EducazenKidsV2View({ extra }: { extra?: WorkExtra }) {
   const say = useSay();
+  const parts = withExtra(WORK_PARTS["educazen-kids"], extra);
+  const chapters = withWorkChapter(CHAPTERS, parts);
 
   return (
     <CaseV2
-      chapters={CHAPTERS}
+      chapters={chapters}
       client={CLIENT}
       statement={HERO.statement}
       category={CATEGORY}
@@ -445,6 +450,8 @@ export function EducazenKidsV2View() {
           line={say(IMPACT.line)}
         />
       </Chapter>
+
+      <WorkChapter index={chapters.length - 1} client="EducazenKids" parts={parts} />
     </CaseV2>
   );
 }

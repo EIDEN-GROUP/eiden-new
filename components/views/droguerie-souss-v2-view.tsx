@@ -17,6 +17,9 @@ import {
   type NextProject,
   type Say,
 } from "@/components/case-v2/kit";
+import { WorkChapter, withExtra, withWorkChapter } from "@/components/case-v2/parts";
+import { WORK_PARTS } from "@/lib/data/work-parts";
+import type { WorkExtra } from "@/lib/work-feed";
 
 // react-pageflip works on the DOM when it mounts: never rendered on the server.
 const Catalogue = dynamic(() => import("@/components/case-v2/catalogue/flipbook"), {
@@ -189,12 +192,14 @@ const CHAPTERS = [
   { id: "impact", label: { fr: "L'impact", en: "The impact" } },
 ];
 
-export function DroguerieSoussV2View() {
+export function DroguerieSoussV2View({ extra }: { extra?: WorkExtra }) {
   const say = useSay();
+  const parts = withExtra(WORK_PARTS["droguerie-souss"], extra);
+  const chapters = withWorkChapter(CHAPTERS, parts);
 
   return (
     <CaseV2
-      chapters={CHAPTERS}
+      chapters={chapters}
       client={CLIENT}
       statement={HERO.statement}
       category={CATEGORY}
@@ -265,6 +270,8 @@ export function DroguerieSoussV2View() {
         <Caption index={5} title={say(IMPACT.title)} />
         <OutcomePanel image={HERO.image} alt={say(HERO.alt)} items={IMPACT.outcomes.map(say)} />
       </Chapter>
+
+      <WorkChapter index={chapters.length - 1} client="Droguerie Souss" parts={parts} />
     </CaseV2>
   );
 }

@@ -1,6 +1,9 @@
 "use client";
 
-import { BrandBoard, CaseV2, Caption, Chapter, FULL, Gallery, Hero, ImpactPanel, Pair, PaletteStage, Plate, RealityFracture, useSay, type NextProject, type Say, } from "@/components/case-v2/kit";
+import { BrandBoard, CaseV2, Caption, Chapter, FULL, Hero, ImpactPanel, Pair, PaletteStage, Plate, RealityFracture, useSay, type NextProject, type Say, } from "@/components/case-v2/kit";
+import { WorkChapter, withExtra, withWorkChapter } from "@/components/case-v2/parts";
+import { WORK_PARTS } from "@/lib/data/work-parts";
+import type { WorkExtra } from "@/lib/work-feed";
 import type { PaletteStory } from "@/lib/data/projects/types";
 
 const CLIENT = "Medical Bay";
@@ -184,36 +187,6 @@ const IMPACT = {
   metric: "+120",
 };
 
-const WORK: { image: string; alt: Say }[] = [
-  {
-    image: "/work/medical-bay/medical-local.png",
-    alt: { fr: "L'accueil Medical Bay", en: "The Medical Bay reception" },
-  },
-  {
-    image: "/work/medical-bay/medical-bay-brand-logo-3.png",
-    alt: { fr: "Logo Medical Bay", en: "Medical Bay logo" },
-  },
-  {
-    image: "/work/medical-bay/medical-bay-dental-campaign.png",
-    alt: { fr: "Campagne dentaire Medical Bay", en: "Medical Bay dental campaign" },
-  },
-  {
-    image: "/work/medical-bay/medical-bay-brand-logo-site.png",
-    alt: { fr: "Le logo Medical Bay en ligne", en: "The Medical Bay logo online" },
-  },
-  {
-    image: "/work/medical-bay/medical-bay-hero-flatlay.png",
-    alt: { fr: "Medical Bay", en: "Medical Bay" },
-  },
-  {
-    image: "/work/medical-bay/medical-bay-application.png",
-    alt: {
-      fr: "L'identité Medical Bay en situation",
-      en: "The Medical Bay identity in place",
-    },
-  },
-];
-
 const NEXT: NextProject[] = [
   {
     href: "/educazen-kids",
@@ -238,12 +211,14 @@ const CHAPTERS = [
   { id: "impact", label: { fr: "L'impact", en: "The impact" } },
 ];
 
-export function MedicalBayV2View() {
+export function MedicalBayV2View({ extra }: { extra?: WorkExtra }) {
   const say = useSay();
+  const parts = withExtra(WORK_PARTS["medical-bay"], extra);
+  const chapters = withWorkChapter(CHAPTERS, parts);
 
   return (
     <CaseV2
-      chapters={CHAPTERS}
+      chapters={chapters}
       client={CLIENT}
       statement={HERO.statement}
       category={CATEGORY}
@@ -333,6 +308,8 @@ export function MedicalBayV2View() {
           line={say(IMPACT.text)}
         />
       </Chapter>
+
+      <WorkChapter index={chapters.length - 1} client="Medical Bay" parts={parts} />
     </CaseV2>
   );
 }

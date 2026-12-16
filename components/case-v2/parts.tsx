@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { setScrollLock } from "@/components/providers/smooth-scroll";
-import { useSay, type Say } from "@/components/case-v2/kit";
+import { Caption, Chapter, useSay, type Say } from "@/components/case-v2/kit";
 import { Reveal } from "@/components/ui/reveal";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +27,41 @@ export function withExtra(
   extra: Partial<Record<string, PartItem[]>> = {},
 ): Part[] {
   return parts.map((part) => ({ ...part, items: [...part.items, ...(extra[part.id] ?? [])] }));
+}
+
+export const WORK_CHAPTER = {
+  id: "le-travail",
+  label: { fr: "Nos créations", en: "Our work" },
+};
+
+export const countWork = (parts: Part[]) =>
+  parts.reduce((n, part) => n + part.items.length, 0);
+
+/** Chapters with "Our work" last, only when there is work to show. */
+export function withWorkChapter<T extends { id: string }>(chapters: readonly T[], parts: Part[]) {
+  const base = chapters.filter((chapter) => chapter.id !== WORK_CHAPTER.id);
+  return countWork(parts) ? [...base, WORK_CHAPTER] : base;
+}
+
+/** The project's "Our work" chapter: its four boxes, or nothing while all four are empty. */
+export function WorkChapter({ index, client, parts }: { index: number; client: string; parts: Part[] }) {
+  const say = useSay();
+  const total = countWork(parts);
+  if (!total) return null;
+
+  return (
+    <Chapter id={WORK_CHAPTER.id}>
+      <Caption
+        index={index}
+        title={say({
+          fr: `Tout ce que nous avons créé pour ${client}.`,
+          en: `Everything we made for ${client}.`,
+        })}
+        meta={`${total} ${say({ fr: "pièces", en: "pieces" })}`}
+      />
+      <WorkParts parts={parts} />
+    </Chapter>
+  );
 }
 
 /** How long each print stays on top of a box before the next one slides over it. */

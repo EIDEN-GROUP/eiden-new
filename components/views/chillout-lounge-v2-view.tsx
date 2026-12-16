@@ -5,7 +5,6 @@ import {
   Caption,
   Chapter,
   FULL,
-  Gallery,
   HALF,
   Hero,
   OutcomeList,
@@ -16,6 +15,9 @@ import {
   type NextProject,
   type Say,
 } from "@/components/case-v2/kit";
+import { WorkChapter, withExtra, withWorkChapter } from "@/components/case-v2/parts";
+import { WORK_PARTS } from "@/lib/data/work-parts";
+import type { WorkExtra } from "@/lib/work-feed";
 
 const CLIENT = "CHILLOUT Lounge";
 const YEAR = "2026";
@@ -105,21 +107,11 @@ const IMPACT = {
   },
 };
 
-const WORK: { image: string; alt: Say }[] = [
-  "DSC09000.jpg",
-  "DSC09003.jpg",
-  "DSC09004.jpg",
-  "DSC09006.jpg",
-  "DSC09008.jpg",
-  "DSC09014.jpg",
-  "DSC09016.jpg",
-  "DSC09020.jpg",
-  "DSC09024.jpg",
-  "DSC08999.jpg",
-].map((file) => ({
-  image: `/work/chillout-lounge/${file}`,
-  alt: { fr: "Le CHILLOUT Lounge", en: "CHILLOUT Lounge" },
-}));
+const CHAPTERS = [
+  { id: "le-defi", label: { fr: "Le défi", en: "The challenge" } },
+  { id: "site-web", label: { fr: "Site web", en: "Website" } },
+  { id: "impact", label: { fr: "L'impact", en: "The impact" } },
+];
 
 const NEXT: NextProject[] = [
   {
@@ -136,19 +128,14 @@ const NEXT: NextProject[] = [
   },
 ];
 
-const CHAPTERS = [
-  { id: "le-defi", label: { fr: "Le défi", en: "The challenge" } },
-  { id: "site-web", label: { fr: "Site web", en: "Website" } },
-  { id: "impact", label: { fr: "L'impact", en: "The impact" } },
-  { id: "le-travail", label: { fr: "Galerie", en: "Gallery" } },
-];
-
-export function ChilloutLoungeV2View() {
+export function ChilloutLoungeV2View({ extra }: { extra?: WorkExtra }) {
   const say = useSay();
+  const parts = withExtra(WORK_PARTS["chillout-lounge"], extra);
+  const chapters = withWorkChapter(CHAPTERS, parts);
 
   return (
     <CaseV2
-      chapters={CHAPTERS}
+      chapters={chapters}
       client={CLIENT}
       statement={HERO.statement}
       category={CATEGORY}
@@ -214,17 +201,7 @@ export function ChilloutLoungeV2View() {
         </Pair>
       </Chapter>
 
-      <Chapter id="le-travail">
-        <Caption
-          index={3}
-          title={say({
-            fr: "La preuve, après l'argument.",
-            en: "The proof, after the argument.",
-          })}
-          meta={`${WORK.length} ${say({ fr: "images", en: "pictures" })}`}
-        />
-        <Gallery items={WORK} />
-      </Chapter>
+      <WorkChapter index={chapters.length - 1} client="Chillout Lounge" parts={parts} />
     </CaseV2>
   );
 }

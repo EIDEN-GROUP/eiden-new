@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { MabroukV2View } from "@/components/views/mabrouk-v2-view";
 
 const description =
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function MabroukPage() {
-  return <MabroukV2View />;
+export default async function MabroukPage() {
+  const extra = await getWorkExtra("mabrouk", "Mabrouk Hotel & Suites");
+  return <MabroukV2View extra={extra} />;
 }

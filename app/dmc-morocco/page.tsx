@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { DmcMoroccoV2View } from "@/components/views/dmc-morocco-v2-view";
 
 const description =
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DmcMoroccoPage() {
-  return <DmcMoroccoV2View />;
+export default async function DmcMoroccoPage() {
+  const extra = await getWorkExtra("dmc-morocco", "DMC Hospitality Morocco");
+  return <DmcMoroccoV2View extra={extra} />;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { CaChallengeAcademyV2View } from "@/components/views/ca-challenge-academy-v2-view";
 
 const description =
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CaChallengeAcademyPage() {
-  return <CaChallengeAcademyV2View />;
+export default async function CaChallengeAcademyPage() {
+  const extra = await getWorkExtra("ca-challenge-academy", "CA Challenge Academy");
+  return <CaChallengeAcademyV2View extra={extra} />;
 }

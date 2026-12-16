@@ -1,6 +1,9 @@
 "use client";
 
-import { BrandBoard, CaseV2, Caption, Chapter, Gallery, Grid, HALF, Hero, ImpactPanel, Pair, PaletteStage, Plate, RealityFracture, SignalsPanel, useSay, type NextProject, type Say,} from "@/components/case-v2/kit";
+import { BrandBoard, CaseV2, Caption, Chapter, Grid, HALF, Hero, ImpactPanel, Pair, PaletteStage, Plate, RealityFracture, SignalsPanel, useSay, type NextProject, type Say,} from "@/components/case-v2/kit";
+import { WorkChapter, withExtra, withWorkChapter } from "@/components/case-v2/parts";
+import { WORK_PARTS } from "@/lib/data/work-parts";
+import type { WorkExtra } from "@/lib/work-feed";
 import type { PaletteStory } from "@/lib/data/projects/types";
 
 const CLIENT = "Bôpassage";
@@ -280,32 +283,6 @@ const IMPACT = {
   },
 };
 
-const WORK: { image: string; alt: Say }[] = [
-  {
-    image: "/work/bopassage/IMG_9620 copie.jpg",
-    alt: { fr: "Planche de marque Bôpassage", en: "Bôpassage brand board" },
-  },
-  {
-    image: "/work/bopassage/obsession.png",
-    alt: {
-      fr: "Logo Bôpassage en or sur forêt",
-      en: "Bôpassage logo in gold on forest",
-    },
-  },
-  {
-    image: "/work/bopassage/matcha post fin.png",
-    alt: { fr: "Palette Bôpassage", en: "Bôpassage palette" },
-  },
-  {
-    image: "/work/bopassage/bopassage-social-savory-morning.png",
-    alt: { fr: "Publication sociale Bôpassage", en: "Bôpassage social post" },
-  },
-  // {
-  //   image: "/work/bopassage/bopassage-social-balance.png",
-  //   alt: { fr: "Publication sociale Bôpassage", en: "Bôpassage social post" },
-  // },
-];
-
 const NEXT: NextProject[] = [
   {
     href: "/dmc-morocco",
@@ -330,15 +307,16 @@ const CHAPTERS = [
   { id: "marketing", label: { fr: "Marketing", en: "Marketing" } },
   { id: "media-payant", label: { fr: "Média payant", en: "Paid media" } },
   { id: "impact", label: { fr: "L'impact", en: "The impact" } },
-  { id: "le-travail", label: { fr: "Galerie", en: "Gallery" } },
 ];
 
-export function BopassageV2View() {
+export function BopassageV2View({ extra }: { extra?: WorkExtra }) {
   const say = useSay();
+  const parts = withExtra(WORK_PARTS["bopassage"], extra);
+  const chapters = withWorkChapter(CHAPTERS, parts);
 
   return (
     <CaseV2
-      chapters={CHAPTERS}
+      chapters={chapters}
       client={CLIENT}
       statement={HERO.statement}
       category={CATEGORY}
@@ -479,17 +457,7 @@ export function BopassageV2View() {
         />
       </Chapter>
 
-      <Chapter id="le-travail">
-        <Caption
-          index={8}
-          title={say({
-            fr: "La preuve, après l'argument.",
-            en: "The proof, after the argument.",
-          })}
-          meta={`${WORK.length} ${say({ fr: "images", en: "pictures" })}`}
-        />
-        <Gallery items={WORK} />
-      </Chapter>
+      <WorkChapter index={chapters.length - 1} client="Bô Passage" parts={parts} />
     </CaseV2>
   );
 }

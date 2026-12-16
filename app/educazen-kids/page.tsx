@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { EducazenKidsV2View } from "@/components/views/educazen-kids-v2-view";
 
 const description =
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function EducazenKidsPage() {
-  return <EducazenKidsV2View />;
+export default async function EducazenKidsPage() {
+  const extra = await getWorkExtra("educazen-kids", "EducazenKids");
+  return <EducazenKidsV2View extra={extra} />;
 }

@@ -1,6 +1,9 @@
 "use client";
 
-import { CaseV2, Caption, Chapter, Gallery, Grid, Hero, OutcomePanel, Pair, Plate, RealityFracture, useSay, type NextProject, type Say, } from "@/components/case-v2/kit";
+import { CaseV2, Caption, Chapter, Grid, Hero, OutcomePanel, Pair, Plate, RealityFracture, useSay, type NextProject, type Say, } from "@/components/case-v2/kit";
+import { WorkChapter, withExtra, withWorkChapter } from "@/components/case-v2/parts";
+import { WORK_PARTS } from "@/lib/data/work-parts";
+import type { WorkExtra } from "@/lib/work-feed";
 
 const CLIENT = "Mabrouk Hôtel";
 const YEAR = "2026";
@@ -127,19 +130,15 @@ const IMPACT = {
   ] as Say[],
 };
 
-const WORK: { image: string; alt: Say }[] = [
-  "imgg1 (2).png",
-  "imgg1 (15).png",
-  "imgg1 (22).png",
-  "imgg1 (23).png",
-  "imgg1 (26).png",
-  "imgg1 (27).png",
-  "imgg1 (32).png",
-  "imgg1 (44).png",
-].map((file) => ({
-  image: `/work/mabrouk/${file}`,
-  alt: { fr: "Le Mabrouk Hôtel", en: "The Mabrouk Hôtel" },
-}));
+const CHAPTERS = [
+  { id: "le-defi", label: { fr: "Le défi", en: "The challenge" } },
+  { id: "architecture", label: { fr: "L'architecture", en: "The architecture" } },
+  {
+    id: "contenu",
+    label: { fr: "Contenu · Réseaux sociaux", en: "Content · Social media" },
+  },
+  { id: "impact", label: { fr: "L'impact", en: "The impact" } },
+];
 
 const NEXT: NextProject[] = [
   {
@@ -158,23 +157,14 @@ const NEXT: NextProject[] = [
   },
 ];
 
-const CHAPTERS = [
-  { id: "le-defi", label: { fr: "Le défi", en: "The challenge" } },
-  { id: "architecture", label: { fr: "L'architecture", en: "The architecture" } },
-  {
-    id: "contenu",
-    label: { fr: "Contenu · Réseaux sociaux", en: "Content · Social media" },
-  },
-  { id: "impact", label: { fr: "L'impact", en: "The impact" } },
-  { id: "le-travail", label: { fr: "Galerie", en: "Gallery" } },
-];
-
-export function MabroukV2View() {
+export function MabroukV2View({ extra }: { extra?: WorkExtra }) {
   const say = useSay();
+  const parts = withExtra(WORK_PARTS["mabrouk"], extra);
+  const chapters = withWorkChapter(CHAPTERS, parts);
 
   return (
     <CaseV2
-      chapters={CHAPTERS}
+      chapters={chapters}
       client={CLIENT}
       statement={HERO.statement}
       category={CATEGORY}
@@ -221,17 +211,7 @@ export function MabroukV2View() {
         <OutcomePanel image={HERO.image} alt={say(HERO.alt)} items={IMPACT.outcomes.map(say)} />
       </Chapter>
 
-      <Chapter id="le-travail">
-        <Caption
-          index={4}
-          title={say({
-            fr: "La preuve, après l'argument.",
-            en: "The proof, after the argument.",
-          })}
-          meta={`${WORK.length} ${say({ fr: "images", en: "pictures" })}`}
-        />
-        <Gallery items={WORK} />
-      </Chapter>
+      <WorkChapter index={chapters.length - 1} client="Mabrouk Hotel & Suites" parts={parts} />
     </CaseV2>
   );
 }

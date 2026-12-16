@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { BopassageV2View } from "@/components/views/bopassage-v2-view";
 
 const description =
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BopassagePage() {
-  return <BopassageV2View />;
+export default async function BopassagePage() {
+  const extra = await getWorkExtra("bopassage", "Bô Passage");
+  return <BopassageV2View extra={extra} />;
 }

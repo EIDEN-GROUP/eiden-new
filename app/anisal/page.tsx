@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getWorkExtra } from "@/lib/work-feed";
 import { AnisalV2View } from "@/components/views/anisal-v2-view";
 
 const description =
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AnisalPage() {
-  return <AnisalV2View />;
+export default async function AnisalPage() {
+  const extra = await getWorkExtra("anisal", "Anisal");
+  return <AnisalV2View extra={extra} />;
 }
