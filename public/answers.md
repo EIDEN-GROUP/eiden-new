@@ -11,7 +11,7 @@ Half-day (4h): 650 DH. Full day (8h): 1 150 DH. Multi-day / recurring: on quote.
 55-inch 4K screen (HDMI + USB-C), sonorisation with micro, tableau blanc, Wi-Fi fibre symmetric dedicated network, 15 chairs, table or U-shape, climatisation, multiprises at every seat.
 
 **How do I book?**
-/rental → pick package → pick date and time → confirm participants → submit. Or WhatsApp/call +212 777 777 428. Confirmation within 24 working hours.
+/rental → pick package → pick date and time → confirm participants → submit. Or message us on WhatsApp. Confirmation within 24 working hours.
 
 **Can I book several days?**
 Yes — "Location sur devis": multi-session, multi-day, recurring bookings, negotiated rates.

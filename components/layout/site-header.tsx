@@ -170,10 +170,6 @@ export function SiteHeader() {
 
   const reach = [
     { label: siteConfig.email, href: `mailto:${siteConfig.email}` },
-    {
-      label: siteConfig.phoneMa,
-      href: `tel:${siteConfig.phoneMa.replace(/\s/g, "")}`,
-    },
     { label: t.menu.booking, href: siteConfig.bookingUrl },
   ];
 

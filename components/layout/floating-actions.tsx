@@ -52,8 +52,8 @@ export function FloatingActions() {
         href={`https://wa.me/${siteConfig.phoneMa.replace(/\D/g, "")}`}
         target="_blank"
         rel="noreferrer noopener"
-        aria-label={`${t.common.whatsapp} ${siteConfig.phoneMa}`}
-        title={`${t.common.whatsapp} ${siteConfig.phoneMa}`}
+        aria-label={t.common.whatsapp}
+        title={t.common.whatsapp}
         tabIndex={footerRevealed ? -1 : undefined}
         aria-hidden={footerRevealed || undefined}
         className={cn(

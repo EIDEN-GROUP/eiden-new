@@ -174,12 +174,6 @@ export function SiteFooter() {
               >
                 {siteConfig.email}
               </a>
-              <a
-                href={`tel:${siteConfig.phoneMa.replace(/\s/g, "")}`}
-                className="hover:text-canvas transition-colors duration-300"
-              >
-                {siteConfig.phoneMa}
-              </a>
               <span className="hidden lg:inline">{siteConfig.address}</span>
             </span>
           </Rise>

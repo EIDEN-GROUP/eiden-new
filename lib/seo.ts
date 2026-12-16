@@ -104,7 +104,6 @@ export function organizationJsonLd() {
         description:
           "EIDEN GROUP est une agence digitale fondée à Agadir en 2025 : stratégie, création, digital, technologie et marketing. Elle loue également une salle de formation équipée à Agadir Bay.",
         email: siteConfig.email,
-        telephone: siteConfig.phoneMa,
         foundingDate: siteConfig.founded,
         foundingLocation: { "@type": "Place", name: "Agadir" },
         priceRange: "$$",
@@ -135,8 +134,7 @@ export function organizationJsonLd() {
             "@type": "ContactPoint",
             contactType: "sales",
             email: siteConfig.email,
-            telephone: siteConfig.phoneMa,
-            availableLanguage: ["fr", "en"],
+                availableLanguage: ["fr", "en"],
           },
         ],
         knowsAbout: [

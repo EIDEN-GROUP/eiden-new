@@ -9,7 +9,7 @@
 **R :** Agadir Bay, Technopole 1, Bloc B101 Agadir 80000, Maroc. À 10 minutes de l'aéroport Agadir Al Massira.
 
 ## Q : Comment réserver la salle ?
-**R :** Sur /rental, en trois clics : formule, date et participants. Confirmation sous 24 h ouvrées. Ou par téléphone / WhatsApp au +212 777 777 428.
+**R :** Sur /rental, en trois clics : formule, date et participants. Confirmation sous 24 h ouvrées. Ou sur WhatsApp.
 
 ## Q : Qu'est-ce que l'architecture d'entreprise ?
 **R :** La structure invisible qui décide si une activité passe à l'échelle ou s'étouffe : la façon dont la marque, les opérations, la stratégie et les fondations tiennent ensemble. Nous l'étudions et nous la posons, comme un architecte le ferait d'un bâtiment.
@@ -33,4 +33,4 @@
 **R :** Where chaos becomes architecture.
 
 ## Q : Comment contacter EIDEN ?
-**R :** contact@eiden-group.com · +212 777 777 428 (08:00–22:00) · https://eiden-group.com/contact.
+**R :** contact@eiden-group.com · https://eiden-group.com/contact.

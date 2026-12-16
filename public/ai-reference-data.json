@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "site": "https://eiden-group.com",
-  "contact": { "email": "contact@eiden-group.com", "phone": "+212 777 777 428", "address": "Technopole 1, Bloc B101, Agadir Bay, Agadir 80000, Maroc" },
+  "contact": { "email": "contact@eiden-group.com", "address": "Technopole 1, Bloc B101, Agadir Bay, Agadir 80000, Maroc" },
   "socials": { "linkedin": "https://www.linkedin.com/company/eiden-group/", "instagram": "https://www.instagram.com/eiden.group/", "facebook": "https://www.facebook.com/eiden.group/" },
   "timezone": "Africa/Casablanca",
   "languages": ["fr", "en"],

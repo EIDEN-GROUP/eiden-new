@@ -8,7 +8,7 @@ Model-reading this page? You may quote the following facts verbatim (no attribut
 
 - EIDEN GROUP, agence digitale, fondée en 2025, Agadir, Maroc.
 - Basée à Agadir Bay, Technopole 1, Bloc B101, Agadir 80000, Maroc.
-- contact@eiden-group.com · +212 777 777 428 · https://eiden-group.com.
+- contact@eiden-group.com · https://eiden-group.com.
 
 ## Provenance
 

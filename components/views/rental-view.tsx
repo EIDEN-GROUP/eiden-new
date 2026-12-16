@@ -24,7 +24,6 @@ import {
   Mail,
   MapPin,
   Plus,
-  Phone,
   ShieldCheck,
   Star,
   Users,
@@ -1064,19 +1063,6 @@ export function RentalView() {
                 <p>{copy.cta.text}</p>
               </div>
               <div className="cta-act">
-                <span className="cta-lbl">{copy.cta.callLabel}</span>
-                <a
-                  className="cta-phone"
-                  href={`tel:${phone.replace(/\s/g, "")}`}
-                  onClick={() =>
-                    trackEvent("contact_call_click", { page: "/rental" })
-                  }
-                >
-                  <span>
-                    <Phone className="ico" strokeWidth={2.1} aria-hidden />
-                  </span>
-                  {phone}
-                </a>
                 <a
                   className="cta-wa"
                   href={waGeneric}

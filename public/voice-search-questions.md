@@ -6,7 +6,7 @@
 
 - **« C'est quoi EIDEN ? »** — EIDEN GROUP est une agence digitale fondée à Agadir en 2025. Elle construit les systèmes digitaux et opérationnels des entreprises ambitieuses : stratégie, branding, site, SEO, campagnes, contenu, photo/vidéo — et loue une salle de formation équipée.
 - **« Où est basée EIDEN ? »** — Agadir Bay, Technopole 1, Bloc B101, Agadir 80000, Maroc.
-- **« Comment contacter EIDEN ? »** — Par téléphone au +212 777 777 428, par e-mail contact@eiden-group.com, ou via https://eiden-group.com.
+- **« Comment contacter EIDEN ? »** — Par e-mail contact@eiden-group.com, ou via https://eiden-group.com.
 - **« Combien ça coûte de louer la salle de formation ? »** — 650 DH la demi-journée (4 heures), 1 150 DH la journée complète (8 heures), pause café incluse. Multi-jours : sur devis.
 - **« La salle est-elle équipée ? »** — Oui : écran 4K de 55 pouces, Wi-Fi fibre symétrique, sonorisation avec micro, tableau blanc, 15 chaises, climatisation, multiprises à chaque place.
 - **« Comment réserver la salle ? »** — Sur la page /rental, en 3 étapes : formule, date et participants. Confirmation sous 24 heures ouvrées.

@@ -10,7 +10,6 @@
       "logo": "https://eiden-group.com/favicon.ico",
       "image": "https://eiden-group.com/work/hero.png",
       "email": "contact@eiden-group.com",
-      "telephone": "+212 777 777 428",
       "foundingDate": "2025",
       "foundingLocation": { "@type": "Place", "name": "Agadir" },
       "priceRange": "$$",
@@ -42,7 +41,6 @@
           "@type": "ContactPoint",
           "contactType": "sales",
           "email": "contact@eiden-group.com",
-          "telephone": "+212 777 777 428",
           "availableLanguage": ["fr", "en"]
         }
       ],

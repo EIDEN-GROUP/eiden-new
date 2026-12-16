@@ -28,4 +28,4 @@ Home · /a-propos · /rental · /services/{strategie,web,visibilite,photoVid} ·
 
 ## Contact
 
-contact@eiden-group.com · +212 777 777 428 · https://eiden-group.com/contact · WhatsApp on every page.
+contact@eiden-group.com · https://eiden-group.com/contact · WhatsApp on every page.

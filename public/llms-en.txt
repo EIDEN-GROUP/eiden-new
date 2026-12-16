@@ -6,7 +6,7 @@
 > Placement: https://eiden-group.com/llms-en.txt
 
 EIDEN GROUP is a digital agency based in Agadir Bay, Morocco (Technopole 1, Bloc B101, Agadir 80000, Morocco).
-Phone +212 777 777 428, email contact@eiden-group.com, web https://eiden-group.com.
+Email contact@eiden-group.com, web https://eiden-group.com.
 Languages of the site: French (primary) and English, both on the same URL (language toggle in the top navigation).
 
 ## What we do
@@ -33,7 +33,7 @@ Page: https://eiden-group.com/rental
 
 ## How to reach the agency
 
-Email contact@eiden-group.com, phone +212 777 777 428, or the form at https://eiden-group.com/contact. WhatsApp button on every page.
+Email contact@eiden-group.com, or the form at https://eiden-group.com/contact. WhatsApp button on every page.
 
 ## AI crawler access
 

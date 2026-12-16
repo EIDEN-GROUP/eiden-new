@@ -101,7 +101,7 @@ const terms: Record<"fr" | "en", LegalCopy> = {
       {
         h: "6. Droit applicable et contact",
         body: [
-          "Ces conditions relèvent du droit marocain. Pour toute question : contact@eiden-group.com, +212 777 777 428, Agadir Bay, Technopole 1, Bloc B101, Agadir 80000, Maroc.",
+          "Ces conditions relèvent du droit marocain. Pour toute question : contact@eiden-group.com, Agadir Bay, Technopole 1, Bloc B101, Agadir 80000, Maroc.",
         ],
       },
     ],
@@ -146,7 +146,7 @@ const terms: Record<"fr" | "en", LegalCopy> = {
       {
         h: "6. Governing law and contact",
         body: [
-          "These terms fall under Moroccan law. Any question: contact@eiden-group.com, +212 777 777 428, Agadir Bay, Technopole 1, Bloc B101, Agadir 80000, Morocco.",
+          "These terms fall under Moroccan law. Any question: contact@eiden-group.com, Agadir Bay, Technopole 1, Bloc B101, Agadir 80000, Morocco.",
         ],
       },
     ],

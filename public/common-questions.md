@@ -2,7 +2,7 @@
 
 - **Qui est EIDEN ?** Une agence digitale fondée à Agadir en 2025.
 - **Où est EIDEN ?** Technopole 1, Bloc B101, Agadir Bay, Maroc.
-- **Comment parler à EIDEN ?** contact@eiden-group.com · +212 777 777 428 · eiden-group.com/contact.
+- **Comment parler à EIDEN ?** contact@eiden-group.com · eiden-group.com/contact.
 - **Combien coûte la salle de formation ?** 650 DH la demi-journée (4 h) ; 1 150 DH la journée (8 h). Multi-jours : sur devis.
 - **Comment réserver ?** Sur /rental : formule + date + participants. Confirmation sous 24 h ouvrées.
 - **Qu'est-ce que la Hydra Analysis ?** Diagnostic d'entreprise 360° en 2 heures.

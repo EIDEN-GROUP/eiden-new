@@ -39,4 +39,4 @@ Daily operations, coordination and client follow-up.
 APIs, databases and server architecture — systems that stay fast at scale.
 
 ## Contact for press & interviews
-contact@eiden-group.com — +212 777 777 428 (Agadir, Morocco)
+contact@eiden-group.com (Agadir, Morocco)
