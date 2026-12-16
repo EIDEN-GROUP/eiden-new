@@ -278,6 +278,8 @@ function Film({ slide, active }: { slide: Extract<PartItem, { kind: "video" }>; 
   const [muted, setMuted] = useState(false);
   const [time, setTime] = useState(0);
   const [length, setLength] = useState(0);
+  // Most web exports are silent: a sound button on a silent film only confuses.
+  const [hasAudio, setHasAudio] = useState(true);
 
   useEffect(() => {
     const v = video.current;
@@ -337,7 +339,15 @@ function Film({ slide, active }: { slide: Extract<PartItem, { kind: "video" }>; 
           onClick={toggle}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+          onTimeUpdate={(event) => {
+            const v = event.currentTarget as HTMLVideoElement & { mozHasAudio?: boolean; webkitAudioDecodedByteCount?: number; audioTracks?: { length: number } };
+            setTime(v.currentTime);
+            if (hasAudio && v.currentTime > 0.6) {
+              const heard =
+                v.mozHasAudio ?? (v.webkitAudioDecodedByteCount !== undefined ? v.webkitAudioDecodedByteCount > 0 : v.audioTracks ? v.audioTracks.length > 0 : true);
+              if (!heard) setHasAudio(false);
+            }
+          }}
           onLoadedMetadata={(event) => setLength(event.currentTarget.duration)}
           onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
           aria-label={say(slide.alt)}
@@ -376,7 +386,7 @@ function Film({ slide, active }: { slide: Extract<PartItem, { kind: "video" }>; 
             style={{ left: `${share}%` }}
           />
         </div>
-        <button
+        {hasAudio && <button
           type="button"
           onClick={() => {
             const v = video.current;
@@ -386,7 +396,7 @@ function Film({ slide, active }: { slide: Extract<PartItem, { kind: "video" }>; 
           className={ROUND}
         >
           {muted ? <VolumeX className="size-4" strokeWidth={1.8} /> : <Volume2 className="size-4" strokeWidth={1.8} />}
-        </button>
+        </button>}
         <button type="button" onClick={full} aria-label={say({ fr: "Plein écran", en: "Full screen" })} className={cn(ROUND, "max-sm:hidden")}>
           <Maximize className="size-4" strokeWidth={1.8} />
         </button>
