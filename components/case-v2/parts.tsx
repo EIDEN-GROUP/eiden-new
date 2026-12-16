@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { setScrollLock } from "@/components/providers/smooth-scroll";
 import { Caption, Chapter, useSay, type Say } from "@/components/case-v2/kit";
 import { Reveal } from "@/components/ui/reveal";
@@ -91,7 +91,7 @@ export function WorkParts({ parts }: { parts: Part[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5 select-none" onContextMenu={guardMedia} onDragStart={guardMedia}>
         {parts.map((part, index) => (
           <Reveal
             key={part.id}
@@ -251,6 +251,150 @@ function SoonBox({ part }: { part: Part }) {
   );
 }
 
+/* No "Save image / Save video" menu and no drag to the desktop on the work.
+   Anyone can still screen-record a public page; this removes the easy ways. */
+function guardMedia(event: React.SyntheticEvent) {
+  const target = event.target as HTMLElement;
+  if (target.closest("img, video, figure, button")) event.preventDefault();
+}
+
+const ROUND =
+  "hover:bg-ink hover:text-canvas flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-current transition-colors duration-300 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-current";
+
+function clock(s: number) {
+  if (!Number.isFinite(s) || s < 0) return "0:00";
+  const m = Math.floor(s / 60);
+  return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+}
+
+/* The film in the viewer: our own controls in the viewer's language (round
+   buttons, a hairline progress rule, the time), never the browser's bar with
+   its ⋮ menu (download, speed, picture-in-picture). */
+function Film({ slide, active }: { slide: Extract<PartItem, { kind: "video" }>; active: boolean }) {
+  const say = useSay();
+  const video = useRef<HTMLVideoElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [time, setTime] = useState(0);
+  const [length, setLength] = useState(0);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (active) {
+      v.play().catch(() => {
+        // Sound before a gesture can be refused: start muted instead.
+        v.muted = true;
+        setMuted(true);
+        v.play().catch(() => {});
+      });
+    } else v.pause();
+  }, [active]);
+
+  const toggle = () => {
+    const v = video.current;
+    if (!v) return;
+    if (v.paused) void v.play().catch(() => {});
+    else v.pause();
+  };
+  const seek = (event: React.PointerEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement>) => {
+    const v = video.current;
+    if (!v || !length) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    v.currentTime = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)) * length;
+  };
+  const onKeySeek = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const v = video.current;
+    if (!v) return;
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.stopPropagation(); // the viewer uses the arrows to change slide
+      v.currentTime = Math.max(0, Math.min(length, v.currentTime + (event.key === "ArrowRight" ? 5 : -5)));
+    }
+  };
+  const full = () => {
+    const el = frame.current;
+    if (!el) return;
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void el.requestFullscreen?.().catch(() => {});
+  };
+  const share = length ? (time / length) * 100 : 0;
+
+  return (
+    <div ref={frame} className="bg-sd-ground flex h-full w-full flex-col">
+      <div className="relative min-h-0 flex-1">
+        <video
+          ref={video}
+          src={slide.src}
+          poster={slide.poster}
+          playsInline
+          loop
+          preload="metadata"
+          disablePictureInPicture
+          disableRemotePlayback
+          controlsList="nodownload noplaybackrate noremoteplayback"
+          onContextMenu={(event) => event.preventDefault()}
+          onClick={toggle}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+          onLoadedMetadata={(event) => setLength(event.currentTarget.duration)}
+          onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
+          aria-label={say(slide.alt)}
+          className="absolute inset-0 h-full w-full cursor-pointer object-contain"
+        />
+      </div>
+      <div className="flex items-center gap-3 pt-3 sm:gap-4">
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={playing ? say({ fr: "Pause", en: "Pause" }) : say({ fr: "Lecture", en: "Play" })}
+          className={ROUND}
+        >
+          {playing ? <Pause className="size-4" strokeWidth={1.8} /> : <Play className="size-4 translate-x-px" strokeWidth={1.8} />}
+        </button>
+        <span className="text-ink/70 w-[5.5rem] shrink-0 text-[0.8125rem] tabular-nums">
+          {clock(time)} <span className="text-ink/40">/ {clock(length)}</span>
+        </span>
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label={say({ fr: "Position dans le film", en: "Position in the film" })}
+          aria-valuemin={0}
+          aria-valuemax={Math.round(length)}
+          aria-valuenow={Math.round(time)}
+          aria-valuetext={`${clock(time)} / ${clock(length)}`}
+          onClick={seek}
+          onPointerMove={(event) => event.buttons === 1 && seek(event)}
+          onKeyDown={onKeySeek}
+          className="group relative flex h-11 min-w-0 flex-1 cursor-pointer items-center focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <span className="bg-ink/15 absolute inset-x-0 h-px" />
+          <span className="bg-ink absolute left-0 h-[2px] transition-[width] duration-150 ease-linear" style={{ width: `${share}%` }} />
+          <span
+            className="bg-ink absolute size-2.5 -translate-x-1/2 rounded-full opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+            style={{ left: `${share}%` }}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const v = video.current;
+            if (v) v.muted = !v.muted;
+          }}
+          aria-label={muted ? say({ fr: "Activer le son", en: "Sound on" }) : say({ fr: "Couper le son", en: "Mute" })}
+          className={ROUND}
+        >
+          {muted ? <VolumeX className="size-4" strokeWidth={1.8} /> : <Volume2 className="size-4" strokeWidth={1.8} />}
+        </button>
+        <button type="button" onClick={full} aria-label={say({ fr: "Plein écran", en: "Full screen" })} className={cn(ROUND, "max-sm:hidden")}>
+          <Maximize className="size-4" strokeWidth={1.8} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Viewer({ part, onClose }: { part: Part; onClose: () => void }) {
   const say = useSay();
   const track = useRef<HTMLDivElement>(null);
@@ -289,13 +433,6 @@ function Viewer({ part, onClose }: { part: Part; onClose: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, index, onClose]);
 
-  /* A slide that leaves the screen stops talking. */
-  useEffect(() => {
-    track.current?.querySelectorAll("video").forEach((video, i) => {
-      if (i !== index) video.pause();
-    });
-  }, [index]);
-
   const onScroll = () => {
     const el = track.current;
     if (!el) return;
@@ -303,14 +440,14 @@ function Viewer({ part, onClose }: { part: Part; onClose: () => void }) {
   };
 
   const item = part.items[index];
-  const round =
-    "hover:bg-ink hover:text-canvas flex size-11 cursor-pointer items-center justify-center rounded-full border border-current transition-colors duration-300 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-current";
+  const round = ROUND;
 
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={say(part.label)}
+      onContextMenu={guardMedia} onDragStart={guardMedia}
       data-lenis-prevent
       className={cn(
         "bg-sd-ground text-ink fixed inset-0 z-[200] flex flex-col transition-opacity duration-500 ease-[var(--ease-brand)] motion-reduce:transition-none",
@@ -355,16 +492,7 @@ function Viewer({ part, onClose }: { part: Part; onClose: () => void }) {
                 />
               </div>
             ) : (
-              <video
-                src={slide.src}
-                poster={slide.poster}
-                controls
-                autoPlay={i === 0}
-                playsInline
-                preload="metadata"
-                aria-label={say(slide.alt)}
-                className="h-full w-full object-contain"
-              />
+              <Film slide={slide} active={i === index} />
             )}
           </figure>
         ))}
