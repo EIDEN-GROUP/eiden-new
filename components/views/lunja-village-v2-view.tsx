@@ -357,14 +357,7 @@ const PARTS: Part[] = [
   {
     id: "video",
     label: { fr: "Vidéo", en: "Video" },
-    items: [
-      {
-        kind: "video",
-        src: "/work/lunja-village/lunja-web-1080p.mp4",
-        poster: "/work/lunja-village/lunja-poster.jpg",
-        alt: { fr: "Film Lunja Village", en: "Lunja Village film" },
-      },
-    ],
+    items: [],
   },
   {
     id: "design",

@@ -1,6 +1,7 @@
 /* The four boxes of each project page's "Our work" section: the work the
    site ships with. Approved files from EIDEN-DRIVE are added after these
-   (lib/work-feed.ts). Receipts and ad results stay out: they are figures,
+   (lib/work-feed.ts). Cover films and cover photos stay out: the Video box
+   is fed only by EIDEN-DRIVE. Receipts and ad results stay out: they are figures,
    not work. Lunja Village keeps its own list in its view. */
 import type { Part } from "@/components/case-v2/parts";
 
@@ -13,7 +14,6 @@ export const WORK_PARTS: Record<string, Part[]> = {
       { kind: "image", src: "/work/bopassage/IMG_9053 copie.jpg", alt: { fr: "Bô Passage, photo", en: "B\u00f4 Passage, photo" } },
       { kind: "image", src: "/work/bopassage/IMG_9350 copie.jpg", alt: { fr: "Bô Passage, photo", en: "B\u00f4 Passage, photo" } },
       { kind: "image", src: "/work/bopassage/IMG_9620 copie.jpg", alt: { fr: "Bô Passage, photo", en: "B\u00f4 Passage, photo" } },
-      { kind: "image", src: "/work/bopassage/bopassage-cover.jpg", alt: { fr: "Bô Passage, photo", en: "B\u00f4 Passage, photo" } },
       { kind: "image", src: "/work/bopassage/bopassage-application.png", alt: { fr: "Bô Passage, photo", en: "B\u00f4 Passage, photo" } },
       { kind: "image", src: "/work/bopassage/bopassage-brand-cup.png", alt: { fr: "Bô Passage, photo", en: "B\u00f4 Passage, photo" } },
       { kind: "image", src: "/work/bopassage/bopassage-brand-signage.png", alt: { fr: "Bô Passage, photo", en: "B\u00f4 Passage, photo" } },
@@ -22,7 +22,6 @@ export const WORK_PARTS: Record<string, Part[]> = {
       { kind: "image", src: "/work/bopassage/branding.jpeg", alt: { fr: "Bô Passage, photo", en: "B\u00f4 Passage, photo" } },
     ] },
     { id: "video", label: { fr: "Vidéo", en: "Video" }, items: [
-      { kind: "video", src: "/work/bopassage/bo_passage_siteweb.mp4", poster: "/work/bopassage/bopassage-cover.jpg", alt: { fr: "Film Bô Passage", en: "B\u00f4 Passage film" } },
     ] },
     { id: "design", label: { fr: "Design", en: "Design" }, items: [
       { kind: "image", src: "/work/bopassage/bopassage-brand-identity.png", alt: { fr: "Bô Passage, design", en: "B\u00f4 Passage, design" } },
@@ -55,10 +54,8 @@ export const WORK_PARTS: Record<string, Part[]> = {
       { kind: "image", src: "/work/chillout-lounge/DSC09020.jpg", alt: { fr: "Chillout Lounge, photo", en: "Chillout Lounge, photo" } },
       { kind: "image", src: "/work/chillout-lounge/DSC09024.jpg", alt: { fr: "Chillout Lounge, photo", en: "Chillout Lounge, photo" } },
       { kind: "image", src: "/work/chillout-lounge/DSC09034.jpg", alt: { fr: "Chillout Lounge, photo", en: "Chillout Lounge, photo" } },
-      { kind: "image", src: "/work/chillout-lounge/hero.jpeg", alt: { fr: "Chillout Lounge, photo", en: "Chillout Lounge, photo" } },
     ] },
     { id: "video", label: { fr: "Vidéo", en: "Video" }, items: [
-      { kind: "video", src: "/work/chillout-lounge/chilloutt-web-1080p.mp4", poster: "/work/chillout-lounge/chillout-poster.jpg", alt: { fr: "Film Chillout Lounge", en: "Chillout Lounge film" } },
     ] },
     { id: "design", label: { fr: "Design", en: "Design" }, items: [
       { kind: "image", src: "/work/chillout-lounge/chilout card.png", alt: { fr: "Chillout Lounge, design", en: "Chillout Lounge, design" } },
@@ -89,7 +86,6 @@ export const WORK_PARTS: Record<string, Part[]> = {
       { kind: "image", src: "/work/mabrouk/imgg1 (57).png", alt: { fr: "Mabrouk Hotel & Suites, photo", en: "Mabrouk Hotel & Suites, photo" } },
     ] },
     { id: "video", label: { fr: "Vidéo", en: "Video" }, items: [
-      { kind: "video", src: "/work/mabrouk/mabrouk-web-1080p.mp4", poster: "/work/mabrouk/mabrouk-poster.jpg", alt: { fr: "Film Mabrouk Hotel & Suites", en: "Mabrouk Hotel & Suites film" } },
     ] },
     { id: "design", label: { fr: "Design", en: "Design" }, items: [
       { kind: "image", src: "/work/mabrouk/mabrouk-logo.jpeg", alt: { fr: "Mabrouk Hotel & Suites, design", en: "Mabrouk Hotel & Suites, design" } },
@@ -143,7 +139,6 @@ export const WORK_PARTS: Record<string, Part[]> = {
       { kind: "image", src: "/work/dmc-morocco/dmc-brand-posters.png", alt: { fr: "DMC Hospitality Morocco, photo", en: "DMC Hospitality Morocco, photo" } },
     ] },
     { id: "video", label: { fr: "Vidéo", en: "Video" }, items: [
-      { kind: "video", src: "/work/dmc-morocco/dmc-web-1080p.mp4", poster: "/work/dmc-morocco/dmc-poster.jpg", alt: { fr: "Film DMC Hospitality Morocco", en: "DMC Hospitality Morocco film" } },
     ] },
     { id: "design", label: { fr: "Design", en: "Design" }, items: [
       { kind: "image", src: "/work/dmc-morocco/dmc-brand-logo-mark.png", alt: { fr: "DMC Hospitality Morocco, design", en: "DMC Hospitality Morocco, design" } },
@@ -169,10 +164,8 @@ export const WORK_PARTS: Record<string, Part[]> = {
       { kind: "image", src: "/work/educazen-kids/educazenkids-application.png", alt: { fr: "EducazenKids, photo", en: "EducazenKids, photo" } },
       { kind: "image", src: "/work/educazen-kids/educazenkids-brand-identity.png", alt: { fr: "EducazenKids, photo", en: "EducazenKids, photo" } },
       { kind: "image", src: "/work/educazen-kids/educazenkids-brand-book.png", alt: { fr: "EducazenKids, photo", en: "EducazenKids, photo" } },
-      { kind: "image", src: "/work/educazen-kids/hero.jpeg", alt: { fr: "EducazenKids, photo", en: "EducazenKids, photo" } },
     ] },
     { id: "video", label: { fr: "Vidéo", en: "Video" }, items: [
-      { kind: "video", src: "/work/educazen-kids/educazenkids.mp4", poster: "/work/educazen-kids/educazen-hero.png", alt: { fr: "Film EducazenKids", en: "EducazenKids film" } },
     ] },
     { id: "design", label: { fr: "Design", en: "Design" }, items: [
       { kind: "image", src: "/work/educazen-kids/educazenkids-brand-logo-site.png", alt: { fr: "EducazenKids, design", en: "EducazenKids, design" } },
@@ -181,7 +174,6 @@ export const WORK_PARTS: Record<string, Part[]> = {
       { kind: "image", src: "/work/educazen-kids/educazenkids-scroll-2.png", alt: { fr: "EducazenKids, design", en: "EducazenKids, design" } },
       { kind: "image", src: "/work/educazen-kids/educazenkids-scroll-3.png", alt: { fr: "EducazenKids, design", en: "EducazenKids, design" } },
       { kind: "image", src: "/work/educazen-kids/educazenkids-cover.png", alt: { fr: "EducazenKids, design", en: "EducazenKids, design" } },
-      { kind: "image", src: "/work/educazen-kids/educazen-hero.png", alt: { fr: "EducazenKids, design", en: "EducazenKids, design" } },
       { kind: "image", src: "/work/educazen-kids/educazenkids-web-desktop.png", alt: { fr: "EducazenKids, design", en: "EducazenKids, design" } },
       { kind: "image", src: "/work/educazen-kids/mobile.jpeg", alt: { fr: "EducazenKids, design", en: "EducazenKids, design" } },
       { kind: "image", src: "/work/educazen-kids/educazenkids-dashboard.png", alt: { fr: "EducazenKids, design", en: "EducazenKids, design" } },
@@ -190,7 +182,6 @@ export const WORK_PARTS: Record<string, Part[]> = {
   ],
   "droguerie-souss": [
     { id: "photos", label: { fr: "Photos", en: "Photos" }, items: [
-      { kind: "image", src: "/work/droguerie-souss/hero drougure.png", alt: { fr: "Droguerie Souss, photo", en: "Droguerie Souss, photo" } },
     ] },
     { id: "video", label: { fr: "Vidéo", en: "Video" }, items: [] },
     { id: "design", label: { fr: "Design", en: "Design" }, items: [
