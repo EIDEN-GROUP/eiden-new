@@ -5,15 +5,13 @@ import Link from "next/link";
 import { ArrowUpRight, SlidersHorizontal, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties,} from "react";
 import { createPortal } from "react-dom";
-import { setScrollLock } from "@/components/providers/smooth-scroll";
+import { scrollToElement, scrollToTop, setScrollLock } from "@/components/providers/smooth-scroll";
 import { useLanguage } from "@/components/providers/language-provider";
-import { ButtonLink } from "@/components/ui/button";
-import { CountUp } from "@/components/ui/count-up";
 import { HeroVideo } from "@/components/ui/hero-video";
 import { getProjectCase } from "@/lib/data/projects/index";
 import { useFooterRevealed } from "@/lib/footer-reveal";
 import { useHydrated } from "@/lib/hooks";
-import { portfolioProjectUrl, projects, siteConfig, type ProjectCategory, } from "@/lib/data/site";
+import { portfolioProjectUrl, projects, type ProjectCategory, } from "@/lib/data/site";
 import { cn } from "@/lib/utils";
 
 type Project = (typeof projects)[number];
@@ -31,7 +29,6 @@ const FILTERS: Filter[] = [
 ];
 
 const SHOW_FILTERS = false;
-const DELIVERED = "+20";
 const ZOOM ="transition-transform duration-[1100ms] ease-[var(--ease-brand)] group-hover:scale-[1.05] motion-reduce:transition-none";
 /* Hidden from the frontend without deleting anything: medical-bay and
    droguerie-souss are kept in `projects` and keep their routes on disk.
@@ -146,6 +143,19 @@ export function ClientsV2View() {
   const page = t.pages.clients;
   const copy = page.v2;
   const [active, setActive] = useState<Filter>("all");
+  const wall = useRef<HTMLDivElement>(null);
+
+  // A new industry starts the wall from its first project.
+  const pick = useCallback((filter: Filter) => {
+    setActive((current) => (current === filter && filter !== "all" ? "all" : filter));
+    const node = wall.current;
+    if (!node) return;
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      if (window.scrollY > 0) scrollToTop();
+    } else {
+      scrollToElement(node, -72);
+    }
+  }, []);
 
   const counts = useMemo(() => {
     const tally = { all: WALL.length } as Record<Filter, number>;
@@ -180,11 +190,13 @@ export function ClientsV2View() {
           eyebrow={page.eyebrow}
           title={page.workTitle}
           lead={page.workLead}
-          statLabel={page.statLabel}
-          cta={t.common.bookCall}
+          active={active}
+          counts={counts}
+          labels={page.filters}
+          onPick={pick}
         />
 
-        <div className="min-w-0 p-1.5">
+        <div ref={wall} className="min-w-0 scroll-mt-24 p-1.5 lg:scroll-mt-0">
           {shown.length === 0 ? (
             <p className="text-ink/55 px-4 py-24 text-[0.9375rem]">{page.empty}</p>
           ) : (
@@ -240,18 +252,22 @@ function Rail({
   eyebrow,
   title,
   lead,
-  statLabel,
-  cta,
+  active,
+  counts,
+  labels,
+  onPick,
 }: {
   eyebrow: string;
   title: string;
   lead: string;
-  statLabel: string;
-  cta: string;
+  active: Filter;
+  counts: Record<Filter, number>;
+  labels: Record<Filter, string>;
+  onPick: (filter: Filter) => void;
 }) {
   return (
     <aside className="border-ink/10 no-scrollbar relative z-20 border-b lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto lg:border-r lg:border-b-0">
-      <div className="flex h-full flex-col px-5 pt-24 pb-10 sm:px-10 sm:pt-32 lg:px-7 lg:pt-30 lg:pb-6 xl:px-9">
+      <div className="flex h-full flex-col px-5 pt-24 pb-6 sm:px-10 sm:pt-32 lg:px-7 lg:pt-30 lg:pb-6 xl:px-9">
         <p className="eyebrow text-teal flex items-center gap-3">
           <span aria-hidden className="h-px w-8 bg-current opacity-50" />
           {eyebrow}
@@ -265,21 +281,149 @@ function Rail({
           {lead}
         </p>
 
-        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-8">
-          <ButtonLink href={`https://wa.me/${siteConfig.phoneMa.replace(/\D/g, "")}`} variant="dark" size="md">
-            {cta}
-          </ButtonLink>
-
-          <div className="border-ink/15 flex items-baseline gap-3 border-l pl-6">
-            <span className="font-display text-ink text-[1.5rem] leading-none font-extrabold tracking-[-0.04em]">
-              <CountUp value={DELIVERED} />
-            </span>
-            <span className="text-ink/50 text-[0.875rem]">{statLabel}</span>
-          </div>
-        </div>
+        <Industries active={active} counts={counts} labels={labels} onPick={onPick} />
       </div>
     </aside>
   );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Industries   a mosaic of colour blocks, one per trade, each a filter
+   ──────────────────────────────────────────────────────────────────────── */
+
+const INDUSTRY: Partial<Record<Filter, { tone: string; mark: string }>> = {
+  all: { tone: "bg-ink text-beige", mark: "text-teal-lt" },
+  hospitality: { tone: "bg-teal text-beige", mark: "text-beige" },
+  education: { tone: "bg-gold text-ink", mark: "text-ink" },
+  restaurants: { tone: "bg-beige text-teal-dk", mark: "text-teal-dk" },
+  lounge: { tone: "bg-beige-dk text-ink", mark: "text-ink" },
+  health: { tone: "bg-teal-dk text-beige", mark: "text-beige" },
+  web: { tone: "bg-ink text-beige", mark: "text-gold" },
+  product: { tone: "bg-beige text-ink", mark: "text-teal" },
+};
+
+// Five blocks: "All" across the top, the biggest trade tall on the left.
+const SPANS_FIVE = ["col-span-2", "row-span-2", "", "", "col-span-2"];
+
+function Industries({
+  active,
+  counts,
+  labels,
+  onPick,
+}: {
+  active: Filter;
+  counts: Record<Filter, number>;
+  labels: Record<Filter, string>;
+  onPick: (filter: Filter) => void;
+}) {
+  const trades = FILTERS.filter((filter) => filter !== "all" && counts[filter] > 0).sort(
+    (a, b) => counts[b] - counts[a],
+  );
+  const blocks: Filter[] = ["all", ...trades];
+
+  return (
+    <div
+      role="group"
+      aria-label={labels.all}
+      className="mt-8 grid h-[26rem] grid-cols-2 grid-rows-4 gap-1.5 sm:h-[30rem] lg:mt-9 lg:h-auto lg:min-h-[22rem] lg:flex-1"
+    >
+      {blocks.map((filter, index) => {
+        const look = INDUSTRY[filter] ?? INDUSTRY.all!;
+        const on = active === filter;
+        const dimmed = active !== "all" && !on;
+        return (
+          <button
+            key={filter}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onPick(filter)}
+            className={cn(
+              "group/block relative flex flex-col items-start justify-start overflow-hidden rounded-xl p-3.5 text-left xl:p-4",
+              "focus-visible:outline-gold focus-visible:outline-2 focus-visible:outline-offset-2",
+              "transition-[opacity,filter] duration-500 ease-[var(--ease-brand)] motion-reduce:transition-none",
+              look.tone,
+              blocks.length === 5 ? SPANS_FIVE[index] : index === 0 ? "col-span-2" : "",
+              dimmed && "opacity-35 saturate-50 hover:opacity-80 hover:saturate-100",
+            )}
+          >
+            <span className="font-display block text-[1.15rem] leading-[1.05] font-semibold tracking-[-0.03em] xl:text-[1.3rem]">
+              {labels[filter]}
+            </span>
+            <span className="numeral absolute bottom-3 left-3.5 text-[0.75rem] tabular-nums opacity-70 xl:left-4">
+              {counts[filter]}
+            </span>
+            <Mark
+              filter={filter}
+              className={cn(
+                "absolute right-3 bottom-3 h-[34%] max-h-20 w-auto transition-transform duration-700 ease-[var(--ease-brand)] group-hover/block:-translate-y-1 motion-reduce:transition-none",
+                look.mark,
+              )}
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* Drawn marks, one per trade, in the block's own ink. */
+function Mark({ filter, className }: { filter: Filter; className?: string }) {
+  const common = {
+    "aria-hidden": true,
+    className,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 3,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+  switch (filter) {
+    case "hospitality": // an arched doorway with its key
+      return (
+        <svg viewBox="0 0 64 80" {...common}>
+          <path d="M8 78V32a24 24 0 0 1 48 0v46" />
+          <path d="M20 78V36a12 12 0 0 1 24 0v42" />
+          <circle cx="32" cy="54" r="3.5" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "education": // an open book
+      return (
+        <svg viewBox="0 0 80 56" {...common}>
+          <path d="M40 12C31 5 17 4 4 7v42c13-3 27-2 36 5 9-7 23-8 36-5V7C63 4 49 5 40 12z" />
+          <path d="M40 12v42" />
+        </svg>
+      );
+    case "restaurants": // a cup and its steam
+      return (
+        <svg viewBox="0 0 72 72" {...common}>
+          <path d="M8 34h44v10a20 20 0 0 1-20 20h-4A20 20 0 0 1 8 44z" />
+          <path d="M52 38h4a8 8 0 0 1 0 16h-6" />
+          <path d="M22 24c-3-4 3-7 0-11M34 24c-3-4 3-7 0-11" />
+        </svg>
+      );
+    case "lounge": // a crescent over the horizon
+      return (
+        <svg viewBox="0 0 72 72" {...common}>
+          <path d="M44 10a24 24 0 1 0 18 34A20 20 0 0 1 44 10z" fill="currentColor" stroke="none" />
+          <path d="M6 66h60" />
+        </svg>
+      );
+    case "health":
+      return (
+        <svg viewBox="0 0 64 64" {...common}>
+          <path d="M24 6h16v18h18v16H40v18H24V40H6V24h18z" />
+        </svg>
+      );
+    default: // all work: four tiles of a wall
+      return (
+        <svg viewBox="0 0 64 64" {...common} fill="currentColor" stroke="none">
+          <rect x="4" y="4" width="26" height="34" rx="4" />
+          <rect x="34" y="4" width="26" height="18" rx="4" />
+          <rect x="34" y="26" width="26" height="34" rx="4" />
+          <rect x="4" y="42" width="26" height="18" rx="4" />
+        </svg>
+      );
+  }
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
