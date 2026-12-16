@@ -123,7 +123,8 @@ export type ProjectCategory =
   | "lounge"
   | "education"
   | "health"
-  | "cooperative";
+  | "cooperative"
+  | "product";
 
 export type ProjectRecord = {
   slug: string;
@@ -210,6 +211,20 @@ export const projects = [
     category: "education",
     image: "/media/eiden-hero-poster.jpg",
     imageAlt: "CA Challenge Academy",
+  },
+  {
+    slug: "pulso",
+    name: "Pulso",
+    category: "product",
+    image: "/work/pulso/pulso-poster.jpg",
+    imageAlt: "Pulso, l'application de pointage et de congés d'EIDEN GROUP",
+  },
+  {
+    slug: "twino",
+    name: "Twino",
+    category: "product",
+    image: "/work/twino/twino-cover.jpg",
+    imageAlt: "Twino, la salle de validation des campagnes sociales d'EIDEN GROUP",
   },
 
   // {

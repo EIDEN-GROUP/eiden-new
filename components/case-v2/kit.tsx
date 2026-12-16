@@ -158,7 +158,7 @@ export function CaseV2({
       {
         "@type": "ListItem",
         position: 2,
-        name: "Clients",
+        name: "Portfolio",
         item: `${siteConfig.url}/portfolio`,
       },
       {

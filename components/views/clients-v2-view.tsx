@@ -27,6 +27,7 @@ const FILTERS: Filter[] = [
   "lounge",
   "education",
   "health",
+  "product",
 ];
 
 const SHOW_FILTERS = false;
@@ -55,6 +56,9 @@ const ORDER = [
 
   "medical-bay",
   "droguerie-souss",
+
+  "pulso",
+  "twino",
 ];
 const WALL: Project[] = [
   ...ORDER.flatMap((slug) => LISTED.filter((project) => project.slug === slug)),
@@ -73,6 +77,19 @@ const V2_CASES: Record<string, string> = {
   "chillout-lounge": "/chillout-lounge",
   mabrouk: "/mabrouk",
   "centre-accompagnement": "/ca-challenge-academy",
+};
+
+/* Our own products: the card opens the live product, not a case study. */
+const EXTERNAL: Record<string, string> = {
+  pulso: "https://pulso-theta-seven.vercel.app",
+  twino: "https://twino.eiden-group.com",
+};
+
+/* Product screens read left to right: keep the logo and headline in frame
+   when the tile crops the sides. */
+const FOCUS: Record<string, string> = {
+  pulso: "object-left",
+  twino: "object-left",
 };
 
 const COVERS: Record<string, string> = {
@@ -103,6 +120,10 @@ const VIDEOS: Record<string, { src: string; poster: string }> = {
   "chillout-lounge": {
     src: "/work/chillout-lounge/chilloutt-web-1080p.mp4",
     poster: "/work/chillout-lounge/chillout-poster.jpg",
+  },
+  pulso: {
+    src: "/work/pulso/pulso-90s.mp4",
+    poster: "/work/pulso/pulso-poster.jpg",
   },
 };
 
@@ -298,8 +319,10 @@ function Tile({
   line: string;
   label: string;
 }) {
-  const cased = Boolean(getProjectCase(project.slug));
+  const external = EXTERNAL[project.slug];
+  const cased = !external && Boolean(getProjectCase(project.slug));
   const href =
+    external ??
     V2_CASES[project.slug] ??
     (cased ? `/projects/${project.slug}` : portfolioProjectUrl(project.slug));
 
@@ -329,7 +352,7 @@ function Tile({
             src={video.src}
             poster={video.poster}
             title={`Vidéo de présentation — ${project.name}`}
-            className={cn("absolute inset-0", ZOOM)}
+            className={cn("absolute inset-0", FOCUS[project.slug], ZOOM)}
           />
         ) : (
           <Image
@@ -339,7 +362,7 @@ function Tile({
             sizes="(max-width: 1024px) 80vw, 75vw"
             quality={95}
             priority={index === 0}
-            className={cn("size-full object-cover", ZOOM)}
+            className={cn("size-full object-cover", FOCUS[project.slug], ZOOM)}
           />
         )}
 

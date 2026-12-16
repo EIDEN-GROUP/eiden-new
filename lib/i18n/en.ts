@@ -36,7 +36,7 @@ export const en: Dictionary = {
   nav: {
     home: "Home",
     about: "About Us",
-    clients: "Clients",
+    clients: "Portfolio",
     solutions: "Our Solutions",
     contact: "Contact",
   },
@@ -726,7 +726,7 @@ export const en: Dictionary = {
       ctaAction: "Book a call",
     },
     clients: {
-      eyebrow: "Clients",
+      eyebrow: "Portfolio",
       titleLead: "The people we",
       titleAccent: "build",
       titleTail: "for.",
@@ -746,6 +746,7 @@ export const en: Dictionary = {
         education: "Education",
         health: "Healthcare",
         cooperative: "Cooperatives",
+        product: "Our products",
       },
       empty: "Nothing in this category yet.",
       v2: {
@@ -754,6 +755,10 @@ export const en: Dictionary = {
         filterClose: "Close the filters",
       },
       projectLines: {
+        pulso:
+          "Clock-ins, breaks, time off and shift planning: the HR app we built and run.",
+        twino:
+          "Clients approve social campaigns from a 1:1 preview of their feed, not WhatsApp screenshots.",
         bopassage:
           "The place you always come back to   now with the digital layer to match.",
         "dmc-morocco":

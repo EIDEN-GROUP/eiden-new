@@ -722,7 +722,7 @@ export const fr = {
       ctaAction: "Réserver un appel",
     },
     clients: {
-      eyebrow: "Clients",
+      eyebrow: "Portfolio",
       titleLead: "Ceux pour qui nous",
       titleAccent: "construisons.",
       titleTail: "",
@@ -742,6 +742,7 @@ export const fr = {
         education: "Éducation",
         health: "Santé",
         cooperative: "Coopératives",
+        product: "Nos produits",
       },
       empty: "Aucun projet dans cette catégorie pour l'instant.",
       v2: {
@@ -750,6 +751,10 @@ export const fr = {
         filterClose: "Fermer les filtres",
       },
       projectLines: {
+        pulso:
+          "Pointage, pauses, congés et planning d'équipe : l'application RH que nous avons construite et que nous faisons tourner.",
+        twino:
+          "Vos clients valident leurs campagnes sur un aperçu fidèle de leur fil, plus sur des captures WhatsApp.",
         bopassage:
           "Le lieu où l'on revient toujours, avec la couche digitale qui va avec.",
         "dmc-morocco":

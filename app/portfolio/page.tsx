@@ -20,9 +20,9 @@ const breadcrumbJsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Clients",
+  title: "Portfolio",
   description:
-    "Hôtellerie, Cafés & restaurants, santé, Éducation, commerce : les entreprises marocaines pour lesquelles EIDEN GROUP construit marques, sites et campagnes.",
+    "Hôtellerie, Cafés & restaurants, santé, Éducation, commerce : les marques, sites et campagnes d'EIDEN GROUP, et nos propres produits Pulso et Twino.",
   keywords: [
     "portfolio agence digitale Maroc",
     "réalisations agence web Agadir",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/portfolio" },
   openGraph: {
-    title: "Clients | EIDEN GROUP",
+    title: "Portfolio | EIDEN GROUP",
     description:
       "Les entreprises marocaines pour lesquelles EIDEN GROUP construit marques, sites et campagnes.",
     images: [
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
         url: "/media/clients-bg.png",
         width: 1200,
         height: 630,
-        alt: "Réalisations EIDEN GROUP — portfolio d'agence digitale au Maroc",
+        alt: "Portfolio EIDEN GROUP — réalisations d'agence digitale au Maroc",
       },
     ],
   },
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 const caseItemList = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Réalisations EIDEN GROUP",
+  name: "Portfolio EIDEN GROUP",
   itemListElement: indexedCaseSlugs.map((slug, index) => {
     const project = projects.find((item) => item.slug === slug);
     return {
