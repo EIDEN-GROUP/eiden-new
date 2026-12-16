@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
     // request for the same picture queues behind it, and the tile stays empty
     // for good. WebP encodes the same picture in a fraction of a second.
     formats: ["image/webp"],
+    // Approved work from EIDEN-DRIVE (lib/work-feed.ts): its public media
+    // route only, nothing else on that host.
+    remotePatterns: [
+      { protocol: "https", hostname: "drive.eiden-group.com", pathname: "/api/site/media/**" },
+    ],
   },
   headers() {
     return [

@@ -6,7 +6,6 @@ import {
   CaseV2,
   Caption,
   Chapter,
-  Gallery,
   Grid,
   HALF,
   Hero,
@@ -20,6 +19,8 @@ import {
   type NextProject,
 } from "@/components/case-v2/kit";
 import type { PaletteStory } from "@/lib/data/projects/types";
+import { WorkParts, withExtra, type Part } from "@/components/case-v2/parts";
+import type { WorkExtra } from "@/lib/work-feed";
 
 type Say = { fr: string; en: string };
 
@@ -278,73 +279,6 @@ const IMPACT = {
   },
 };
 
-const WORK: { image: string; alt: Say }[] = [
-  {
-    image: "/work/lunja-village/Drone 2.png",
-    alt: {
-      fr: "Vue drone à la verticale sur les toits du village",
-      en: "Overhead drone view of the village rooftops",
-    },
-  },
-  {
-    image: "/work/lunja-village/Appartement 1.png",
-    alt: {
-      fr: "Séjour et cuisine d'un appartement",
-      en: "Living room and kitchen of an apartment",
-    },
-  },
-  {
-    image: "/work/lunja-village/Appartement.png",
-    alt: {
-      fr: "Chambre d'appartement ouverte sur la mer",
-      en: "Apartment bedroom opening onto the sea",
-    },
-  },
-  {
-    image: "/work/lunja-village/Appartement 3.png",
-    alt: {
-      fr: "Chambre d'appartement aux tissus verts",
-      en: "Apartment bedroom in green textiles",
-    },
-  },
-  {
-    image: "/work/lunja-village/Appartement 5.png",
-    alt: {
-      fr: "Chambre twin d'appartement aux volets bleus",
-      en: "Twin apartment bedroom with blue shutters",
-    },
-  },
-  {
-    image: "/work/lunja-village/Copie de immgg40.png",
-    alt: {
-      fr: "La piscine du village en fin de journée",
-      en: "The village pool at the end of the day",
-    },
-  },
-  {
-    image: "/work/lunja-village/Copie de imggg3.png",
-    alt: { fr: "Réception du village", en: "Village reception" },
-  },
-  {
-    image: "/work/lunja-village/Copie de immgg42.png",
-    alt: {
-      fr: "Salon ouvert sur la côte",
-      en: "Lounge opening onto the coast",
-    },
-  },
-  {
-    image: "/work/lunja-village/img1 (6).png",
-    alt: { fr: "Le bar du village", en: "The village bar" },
-  },
-  {
-    image: "/work/lunja-village/Drone 5.png",
-    alt: {
-      fr: "Vue drone de la côte au coucher du soleil",
-      en: "Drone view of the coast at sunset",
-    },
-  },
-];
-
 const NEXT = [
   {
     slug: "mabrouk",
@@ -400,7 +334,54 @@ const CHAPTERS = [
   { id: "marketing", label: { fr: "Marketing", en: "Marketing" } },
   { id: "achat-media", label: { fr: "Achat média", en: "Media buying" } },
   { id: "impact", label: { fr: "L'impact", en: "The impact" } },
-  { id: "le-travail", label: { fr: "Galerie", en: "Gallery" } },
+  { id: "le-travail", label: { fr: "Nos créations", en: "Our work" } },
+];
+
+const PARTS: Part[] = [
+  {
+    id: "photos",
+    label: { fr: "Photos", en: "Photos" },
+    items: [
+      { kind: "image", src: "/work/lunja-village/logo-lunja-village.jpg", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+      { kind: "image", src: "/work/lunja-village/branding.jpeg", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+      { kind: "image", src: "/work/lunja-village/branding-2.jpeg", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+      { kind: "image", src: "/work/lunja-village/branding-3.jpg", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+      { kind: "image", src: "/work/lunja-village/Img brand board site lunja.png", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+      { kind: "image", src: "/work/lunja-village/IMAGE REBRANDING lunja_Plan de travail 1.png", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+      { kind: "image", src: "/work/lunja-village/positioning.png", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+      { kind: "image", src: "/work/lunja-village/image Positioning lunja.png", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+      { kind: "image", src: "/work/lunja-village/lunja-brand-tote.png", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+      { kind: "image", src: "/work/lunja-village/mockup website lunja_Plan de travail 1.png", alt: { fr: "Identité Lunja Village", en: "Lunja Village identity" } },
+    ],
+  },
+  {
+    id: "video",
+    label: { fr: "Vidéo", en: "Video" },
+    items: [
+      {
+        kind: "video",
+        src: "/work/lunja-village/lunja-web-1080p.mp4",
+        poster: "/work/lunja-village/lunja-poster.jpg",
+        alt: { fr: "Film Lunja Village", en: "Lunja Village film" },
+      },
+    ],
+  },
+  {
+    id: "design",
+    label: { fr: "Design", en: "Design" },
+    items: [
+      { kind: "image", src: "/work/lunja-village/lunja-social-1.png", alt: { fr: "Publication sociale Lunja Village", en: "Lunja Village social post" } },
+      { kind: "image", src: "/work/lunja-village/lunja-social-2.png", alt: { fr: "Publication sociale Lunja Village", en: "Lunja Village social post" } },
+      { kind: "image", src: "/work/lunja-village/lunja-social-3.png", alt: { fr: "Publication sociale Lunja Village", en: "Lunja Village social post" } },
+      { kind: "image", src: "/work/lunja-village/lunja-social-4.png", alt: { fr: "Publication sociale Lunja Village", en: "Lunja Village social post" } },
+      { kind: "image", src: "/work/lunja-village/lunja-social-5.png", alt: { fr: "Publication sociale Lunja Village", en: "Lunja Village social post" } },
+      { kind: "image", src: "/work/lunja-village/lunja-social-6.png", alt: { fr: "Publication sociale Lunja Village", en: "Lunja Village social post" } },
+      { kind: "image", src: "/work/lunja-village/lunja-social-7.png", alt: { fr: "Publication sociale Lunja Village", en: "Lunja Village social post" } },
+      { kind: "image", src: "/work/lunja-village/iPhone lunja insta img_Plan de travail .png", alt: { fr: "Publication sociale Lunja Village", en: "Lunja Village social post" } },
+      { kind: "image", src: "/work/lunja-village/image social lunja site.png", alt: { fr: "Publication sociale Lunja Village", en: "Lunja Village social post" } },
+    ],
+  },
+  { id: "creative", label: { fr: "Créatif", en: "Creative" }, items: [] },
 ];
 
 const NEXT_V2: NextProject[] = NEXT.map((project) => ({
@@ -410,8 +391,9 @@ const NEXT_V2: NextProject[] = NEXT.map((project) => ({
   image: project.image,
 }));
 
-export function LunjaVillageV2View() {
+export function LunjaVillageV2View({ extra }: { extra?: WorkExtra }) {
   const say = useSay();
+  const parts = withExtra(PARTS, extra);
 
   return (
     <CaseV2
@@ -552,12 +534,12 @@ export function LunjaVillageV2View() {
         <Caption
           index={8}
           title={say({
-            fr: "La preuve, après l'argument.",
-            en: "The proof, after the argument.",
+            fr: "Tout ce que nous avons créé pour Lunja.",
+            en: "Everything we made for Lunja.",
           })}
-          meta={`${WORK.length} ${say({ fr: "images", en: "pictures" })}`}
+          meta={`${parts.reduce((n, part) => n + part.items.length, 0)} ${say({ fr: "pièces", en: "pieces" })}`}
         />
-        <Gallery items={WORK} />
+        <WorkParts parts={parts} />
       </Chapter>
     </CaseV2>
   );
