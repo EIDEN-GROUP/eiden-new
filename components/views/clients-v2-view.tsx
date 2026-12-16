@@ -42,6 +42,8 @@ const HIDDEN = new Set<string>([
   "centre-accompagnement",
   "medical-bay",
   "droguerie-souss",
+  "pulso",
+  "twino",
 ]);
 const LISTED = projects.filter((project) => !HIDDEN.has(project.slug));
 // Three cards per screen: the big one is first on screens 1, 3, 5… and last on 2, 4…

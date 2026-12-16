@@ -22,7 +22,7 @@ const breadcrumbJsonLd = {
 export const metadata: Metadata = {
   title: "Portfolio",
   description:
-    "Hôtellerie, Cafés & restaurants, santé, Éducation, commerce : les marques, sites et campagnes d'EIDEN GROUP, et nos propres produits Pulso et Twino.",
+    "Hôtellerie, Cafés & restaurants, santé, Éducation, commerce : les marques, sites et campagnes d'EIDEN GROUP.",
   keywords: [
     "portfolio agence digitale Maroc",
     "réalisations agence web Agadir",
