@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ArrowUp, AtSign } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { socialAccounts } from "@/components/ui/social-links";
 import { scrollToTop } from "@/components/providers/smooth-scroll";
@@ -91,28 +91,29 @@ export function SiteFooter() {
               </Rise>
 
               <Rise delay={0.1} className="mt-[clamp(1.25rem,3.5svh,2rem)]">
-                <span className="flex flex-wrap items-center gap-3">
+                {/* Two lines, not two pills: the call drawn like a dimension
+                    line that reaches for its arrowhead, the address as itself. */}
+                <span className="flex flex-col items-start gap-x-10 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <Link
                     href={siteConfig.bookingUrl}
-                    className="group border-canvas/25 hover:bg-canvas hover:text-ink font-label inline-flex h-12 items-center gap-3 rounded-full border px-6 text-[0.8rem] font-bold tracking-[0.18em] uppercase transition-colors duration-300"
+                    className="group text-canvas hover:text-gold focus-visible:outline-gold inline-flex items-center gap-4 py-1 text-[clamp(1.25rem,2vw,1.5rem)] font-medium tracking-[-0.01em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4"
                   >
                     {t.footer.bookCall}
-                    <ArrowRight
-                      className="size-4 transition-transform duration-300 ease-[var(--ease-brand)] group-hover:translate-x-1.5"
-                      strokeWidth={1.8}
+                    <span
                       aria-hidden
-                    />
+                      className="bg-gold relative h-px w-10 transition-[width] duration-500 ease-[var(--ease-brand)] group-hover:w-20 motion-reduce:transition-none"
+                    >
+                      <span className="border-gold absolute top-1/2 right-0 size-2 -translate-y-1/2 rotate-45 border-t border-r" />
+                    </span>
                   </Link>
                   <a
                     href={`mailto:${siteConfig.email}`}
-                    className="group border-canvas/25 hover:bg-canvas hover:text-ink font-label inline-flex h-12 items-center gap-3 rounded-full border px-6 text-[0.8rem] font-bold tracking-[0.18em] uppercase transition-colors duration-300"
+                    aria-label={`${t.footer.email}: ${siteConfig.email}`}
+                    className="group text-canvas/60 hover:text-canvas focus-visible:outline-gold py-1 text-[clamp(1.25rem,2vw,1.5rem)] font-medium tracking-[-0.01em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4"
                   >
-                    {t.footer.email}
-                    <AtSign
-                      className="size-4 transition-transform duration-300 ease-[var(--ease-brand)] group-hover:rotate-12"
-                      strokeWidth={1.8}
-                      aria-hidden
-                    />
+                    <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 ease-[var(--ease-brand)] group-hover:bg-[length:100%_1px] motion-reduce:transition-none">
+                      {siteConfig.email}
+                    </span>
                   </a>
                 </span>
               </Rise>
@@ -166,16 +167,8 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <Rise delay={0.28} className="mt-[clamp(1.25rem,3.5svh,2.5rem)]">
-            <span className="text-canvas/45 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.9375rem]">
-              <a
-                href={`mailto:${siteConfig.email}`}
-                className="hover:text-canvas transition-colors duration-300"
-              >
-                {siteConfig.email}
-              </a>
-              <span className="hidden lg:inline">{siteConfig.address}</span>
-            </span>
+          <Rise delay={0.28} className="mt-[clamp(1.25rem,3.5svh,2.5rem)] hidden lg:block">
+            <span className="text-canvas/45 text-[0.9375rem]">{siteConfig.address}</span>
           </Rise>
         </div>
 
@@ -225,23 +218,28 @@ export function SiteFooter() {
             </nav>
             {/* The floating badge stands down once the panel is up, so the way
                 back to the top and the language switch live here instead. */}
-            <div className="flex w-fit items-center gap-2">
+            <div className="flex w-fit items-center gap-3">
               <button
                 type="button"
                 onClick={scrollToTop}
-                title={t.common.backToTop}
-                aria-label={t.common.backToTop}
-                className="border-canvas/20 hover:border-canvas/60 hover:text-canvas flex size-9 items-center justify-center rounded-full border transition-colors duration-300"
+                className="group hover:text-canvas inline-flex items-center gap-1.5 transition-colors duration-300"
               >
-                <ArrowUp className="size-4" strokeWidth={1.8} aria-hidden />
+                {t.common.backToTop}
+                <ArrowUp
+                  className="size-3.5 transition-transform duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-0.5"
+                  strokeWidth={1.8}
+                  aria-hidden
+                />
               </button>
+              <span aria-hidden className="text-canvas/20">/</span>
               <button
                 type="button"
                 onClick={toggleLocale}
                 aria-label={t.common.langSwitch}
-                className="border-canvas/20 font-label hover:border-canvas/60 hover:text-canvas flex items-center gap-2 rounded-full border px-3 py-1.5 text-[0.8rem] font-bold tracking-[0.2em] uppercase transition-colors duration-300"
+                lang={locale === "fr" ? "en" : "fr"}
+                className="hover:text-canvas transition-colors duration-300"
               >
-                {locale === "fr" ? "EN" : "FR"}
+                {locale === "fr" ? "English" : "Français"}
               </button>
             </div>
           </div>
