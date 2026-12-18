@@ -194,7 +194,7 @@ export function Team() {
         </Reveal>
 
         {/* The specialists behind him. */}
-        <RevealGroup className="mt-16 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <RevealGroup className="mt-16 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
           {t.team.members.map((person, index) => (
             <Member
               key={person.initials}

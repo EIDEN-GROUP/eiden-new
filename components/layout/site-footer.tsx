@@ -53,8 +53,8 @@ export function SiteFooter() {
     if (!node) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setFooterRevealed(entry.intersectionRatio > 0.12),
-      { threshold: [0, 0.12, 0.4] },
+      ([entry]) => setFooterRevealed(entry.intersectionRatio > 0.03),
+      { threshold: [0, 0.03, 0.12, 0.4] },
     );
 
     observer.observe(node);

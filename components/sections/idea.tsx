@@ -167,7 +167,7 @@ export function Idea() {
                     <ol className="border-canvas/15 relative z-1 mt-6 grid border-t lg:mt-[clamp(1rem,3svh,1.5rem)]">
                       {card.points.map((point, index) => (
                         <li key={point} className={cn( "border-canvas/15 grid grid-cols-[1.5rem_1fr] gap-3 py-2 lg:py-[clamp(0.3125rem,0.9svh,0.5rem)]", index > 0 && "border-t", )} >
-                          <span aria-hidden className="numeral text-cream/55 pt-[0.15em] text-[0.6875rem] font-bold tracking-[0.08em]">
+                          <span aria-hidden className="numeral text-cream/60 pt-[0.15em] text-[0.75rem] font-bold tracking-[0.08em]">
                             {String(index + 1).padStart(2, "0")}
                           </span>
                           <span className="text-canvas/80 text-[0.8125rem] leading-[1.4]">
