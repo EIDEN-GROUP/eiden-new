@@ -174,9 +174,26 @@ export function SiteFooter() {
 
         <div className="[container-type:size] relative z-2 mt-[clamp(1rem,2.5svh,2rem)] flex min-h-0 flex-1 items-end justify-center px-3 pb-2 sm:px-5 lg:px-8">
           <Rise delay={0.34} className="w-full">
-            <h3 className="text-center text-[min(31vw,118cqh)] leading-[0.8] tracking-[-0.03em] text-white uppercase">
-              eiden
-            </h3>
+            {/* The real wordmark (traced as smooth curves from the 1920px master), not the
+                word typed in a font: as wide as the frame allows, never taller
+                than the space left above the bottom bar. */}
+            <span
+              role="img"
+              aria-label={siteConfig.name}
+              className="mx-auto block bg-white"
+              style={{
+                width: "min(100%, calc(100cqh * 3528 / 1164))",
+                aspectRatio: "3528 / 1164",
+                WebkitMaskImage: "url(/brand/eiden-wordmark-tight.svg)",
+                maskImage: "url(/brand/eiden-wordmark-tight.svg)",
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat",
+                WebkitMaskSize: "contain",
+                maskSize: "contain",
+                WebkitMaskPosition: "center bottom",
+                maskPosition: "center bottom",
+              }}
+            />
           </Rise>
         </div>
 
