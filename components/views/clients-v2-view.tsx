@@ -289,8 +289,8 @@ function Rail({
 
 /* ────────────────────────────────────────────────────────────────────────────
    Industries   pale circles, one per trade, sized by how much work it holds.
-   They drop into the field, pile up at the bottom and give way to the
-   cursor. Click one to filter the wall; "All work" resets.
+   They drop into the field, pile up at the bottom, and can be picked up
+   and thrown with the mouse. Click one to filter the wall; "All work" resets.
    ──────────────────────────────────────────────────────────────────────── */
 
 // Pale tints per trade, and a deeper hover tone (forest-green text stays legible on both).
@@ -310,22 +310,11 @@ type Body = { x: number; y: number; vx: number; vy: number; r: number };
 const GRAVITY = 0.45;
 const BOUNCE = 0.35;
 const FRICTION = 0.985;
-const PUSH_RADIUS = 36;
-
-function step(bodies: Body[], w: number, h: number, pointer: { x: number; y: number; vx: number; vy: number } | null) {
-  for (const b of bodies) {
+function step(bodies: Body[], w: number, h: number, held: number) {
+  for (let n = 0; n < bodies.length; n++) {
+    const b = bodies[n];
+    if (n === held) continue;
     b.vy += GRAVITY;
-    if (pointer) {
-      const dx = b.x - pointer.x;
-      const dy = b.y - pointer.y;
-      const d = Math.hypot(dx, dy) || 1;
-      const reach = b.r + PUSH_RADIUS;
-      if (d < reach) {
-        const f = (1 - d / reach) * 2.2;
-        b.vx += (dx / d) * f + pointer.vx * 0.08;
-        b.vy += (dy / d) * f + pointer.vy * 0.08;
-      }
-    }
     b.vx *= FRICTION;
     b.vy *= FRICTION;
     b.x += b.vx;
@@ -390,6 +379,7 @@ function Industries({
 
   const field = useRef<HTMLUListElement>(null);
   const nodes = useRef<(HTMLLIElement | null)[]>([]);
+  const dragged = useRef(false);
   const key = items.map((f) => `${f}:${counts[f]}`).join("|");
 
   useEffect(() => {
@@ -412,22 +402,23 @@ function Industries({
     };
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let pointer: { x: number; y: number; vx: number; vy: number } | null = null;
+    // Grab and throw: press on a circle and drag it; a press without moving is a click.
+    let held = -1;
+    let grab = { dx: 0, dy: 0, sx: 0, sy: 0, lx: 0, ly: 0 };
     let raf = 0;
     let still = 0;
 
     const tick = () => {
-      step(bodies, w, h, pointer);
-      if (pointer) { pointer.vx *= 0.5; pointer.vy *= 0.5; }
+      step(bodies, w, h, held);
       paint();
       const moving = bodies.some((b) => Math.abs(b.vx) + Math.abs(b.vy) > 0.05);
-      still = moving || pointer ? 0 : still + 1;
+      still = moving || held >= 0 ? 0 : still + 1;
       raf = still > 30 ? 0 : requestAnimationFrame(tick);
     };
     const wake = () => { if (!raf) { still = 0; raf = requestAnimationFrame(tick); } };
 
     if (reduce) {
-      for (let n = 0; n < 900; n++) step(bodies, w, h, null);
+      for (let n = 0; n < 900; n++) step(bodies, w, h, -1);
       bodies.forEach((b) => { b.vx = 0; b.vy = 0; });
       paint();
     } else {
@@ -435,30 +426,62 @@ function Industries({
       wake();
     }
 
-    const move = (e: PointerEvent) => {
-      if (reduce || e.pointerType !== "mouse") return;
+    const local = (e: PointerEvent) => {
       const rect = box.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      pointer = pointer ? { x, y, vx: x - pointer.x, vy: y - pointer.y } : { x, y, vx: 0, vy: 0 };
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    const down = (e: PointerEvent) => {
+      if (reduce || e.pointerType !== "mouse" || e.button !== 0) return;
+      const p = local(e);
+      held = bodies.findIndex((b) => Math.hypot(b.x - p.x, b.y - p.y) <= b.r);
+      if (held < 0) return;
+      const b = bodies[held];
+      grab = { dx: b.x - p.x, dy: b.y - p.y, sx: p.x, sy: p.y, lx: p.x, ly: p.y };
+      dragged.current = false;
       wake();
     };
-    const leave = () => { pointer = null; };
+    const move = (e: PointerEvent) => {
+      if (held < 0) return;
+      const p = local(e);
+      if (!dragged.current && Math.hypot(p.x - grab.sx, p.y - grab.sy) > 6) {
+        dragged.current = true;
+        box.setPointerCapture(e.pointerId);
+        box.style.cursor = "grabbing";
+      }
+      if (!dragged.current) return;
+      const b = bodies[held];
+      b.x = p.x + grab.dx;
+      b.y = p.y + grab.dy;
+      b.vx = (p.x - grab.lx) * 0.9;
+      b.vy = (p.y - grab.ly) * 0.9;
+      grab.lx = p.x;
+      grab.ly = p.y;
+      wake();
+    };
+    const up = () => {
+      held = -1;
+      box.style.cursor = "";
+      wake();
+    };
     const resize = new ResizeObserver(() => {
       w = box.clientWidth;
       h = box.clientHeight;
       if (reduce) {
-        for (let n = 0; n < 300; n++) step(bodies, w, h, null);
+        for (let n = 0; n < 300; n++) step(bodies, w, h, -1);
         paint();
       } else wake();
     });
+    box.addEventListener("pointerdown", down);
     box.addEventListener("pointermove", move);
-    box.addEventListener("pointerleave", leave);
+    box.addEventListener("pointerup", up);
+    box.addEventListener("pointercancel", up);
     resize.observe(box);
     return () => {
       cancelAnimationFrame(raf);
+      box.removeEventListener("pointerdown", down);
       box.removeEventListener("pointermove", move);
-      box.removeEventListener("pointerleave", leave);
+      box.removeEventListener("pointerup", up);
+      box.removeEventListener("pointercancel", up);
       resize.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -482,10 +505,18 @@ function Industries({
               <button
                 type="button"
                 aria-pressed={on}
-                onClick={() => onPick(filter)}
+                onClick={() => {
+                  // A drag ends with a click on the same circle: ignore that one.
+                  if (dragged.current) {
+                    dragged.current = false;
+                    return;
+                  }
+                  onPick(filter);
+                }}
+                draggable={false}
                 style={t ? ({ "--tint": t[0], "--tint-hover": t[1] } as CSSProperties) : undefined}
                 className={cn(
-                  "group/ball flex size-full flex-col items-center justify-center rounded-full px-3 text-center",
+                  "group/ball flex size-full cursor-pointer flex-col items-center justify-center rounded-full px-3 text-center select-none",
                   "transition-[transform,opacity,background-color,color,border-color] duration-300 ease-[var(--ease-brand)] motion-reduce:transition-none",
                   "hover:scale-[1.08] active:scale-[0.96]",
                   "focus-visible:outline-gold focus-visible:outline-2 focus-visible:outline-offset-2",
