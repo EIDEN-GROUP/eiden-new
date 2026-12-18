@@ -267,7 +267,7 @@ function Rail({
 }) {
   return (
     <aside className="border-ink/10 no-scrollbar relative z-20 border-b lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto lg:border-r lg:border-b-0">
-      <div className="flex h-full flex-col px-5 pt-24 pb-6 sm:px-10 sm:pt-32 lg:px-7 lg:pt-30 lg:pb-6 xl:px-9">
+      <div className="relative flex h-full flex-col px-5 pt-24 pb-6 sm:px-10 sm:pt-32 lg:px-7 lg:pt-30 lg:pb-6 xl:px-9">
         <p className="eyebrow text-teal flex items-center gap-3">
           <span aria-hidden className="h-px w-8 bg-current opacity-50" />
           {eyebrow}
@@ -288,22 +288,82 @@ function Rail({
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   Industries   a mosaic of colour blocks, one per trade, each a filter
+   Industries   pale circles, one per trade, sized by how much work it holds.
+   They drop into the field, pile up at the bottom and give way to the
+   cursor. Click one to filter the wall; "All work" resets.
    ──────────────────────────────────────────────────────────────────────── */
 
-const INDUSTRY: Partial<Record<Filter, { tone: string; mark: string }>> = {
-  all: { tone: "bg-ink text-beige", mark: "text-teal-lt" },
-  hospitality: { tone: "bg-teal text-beige", mark: "text-beige" },
-  education: { tone: "bg-gold text-ink", mark: "text-ink" },
-  restaurants: { tone: "bg-beige text-teal-dk", mark: "text-teal-dk" },
-  lounge: { tone: "bg-beige-dk text-ink", mark: "text-ink" },
-  health: { tone: "bg-teal-dk text-beige", mark: "text-beige" },
-  web: { tone: "bg-ink text-beige", mark: "text-gold" },
-  product: { tone: "bg-beige text-ink", mark: "text-teal" },
+// Pale tints per trade, and a deeper hover tone (forest-green text stays legible on both).
+const TINT: Partial<Record<Filter, [string, string]>> = {
+  hospitality: ["#d9ede8", "#bfe0d7"],
+  restaurants: ["#f8e9c4", "#f2d998"],
+  lounge: ["#e6e2f3", "#d3cceb"],
+  education: ["#f6dfd9", "#efc8be"],
 };
+const SPARE_TINTS: [string, string][] = [
+  ["#dde8f2", "#c6d8ea"],
+  ["#e9efd8", "#d8e3b9"],
+];
 
-// Five blocks: "All" across the top, the biggest trade tall on the left.
-const SPANS_FIVE = ["col-span-2", "row-span-2", "", "", "col-span-2"];
+type Body = { x: number; y: number; vx: number; vy: number; r: number };
+
+const GRAVITY = 0.45;
+const BOUNCE = 0.35;
+const FRICTION = 0.985;
+const PUSH_RADIUS = 36;
+
+function step(bodies: Body[], w: number, h: number, pointer: { x: number; y: number; vx: number; vy: number } | null) {
+  for (const b of bodies) {
+    b.vy += GRAVITY;
+    if (pointer) {
+      const dx = b.x - pointer.x;
+      const dy = b.y - pointer.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const reach = b.r + PUSH_RADIUS;
+      if (d < reach) {
+        const f = (1 - d / reach) * 2.2;
+        b.vx += (dx / d) * f + pointer.vx * 0.08;
+        b.vy += (dy / d) * f + pointer.vy * 0.08;
+      }
+    }
+    b.vx *= FRICTION;
+    b.vy *= FRICTION;
+    b.x += b.vx;
+    b.y += b.vy;
+  }
+  for (let pass = 0; pass < 4; pass++) {
+    for (let i = 0; i < bodies.length; i++) {
+      const a = bodies[i];
+      for (let j = i + 1; j < bodies.length; j++) {
+        const b = bodies[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.01;
+        const overlap = a.r + b.r - d;
+        if (overlap > 0) {
+          const nx = dx / d;
+          const ny = dy / d;
+          a.x -= (nx * overlap) / 2;
+          a.y -= (ny * overlap) / 2;
+          b.x += (nx * overlap) / 2;
+          b.y += (ny * overlap) / 2;
+          const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (rel < 0) {
+            const k = (-(1 + BOUNCE) * rel) / 2;
+            a.vx -= k * nx;
+            a.vy -= k * ny;
+            b.vx += k * nx;
+            b.vy += k * ny;
+          }
+        }
+      }
+      // walls and floor (the top stays open so they can fall in)
+      if (a.x < a.r) { a.x = a.r; a.vx = Math.abs(a.vx) * BOUNCE; }
+      if (a.x > w - a.r) { a.x = w - a.r; a.vx = -Math.abs(a.vx) * BOUNCE; }
+      if (a.y > h - a.r) { a.y = h - a.r; a.vy = -Math.abs(a.vy) * BOUNCE; a.vx *= 0.92; }
+    }
+  }
+}
 
 function Industries({
   active,
@@ -316,114 +376,153 @@ function Industries({
   labels: Record<Filter, string>;
   onPick: (filter: Filter) => void;
 }) {
-  const trades = FILTERS.filter((filter) => filter !== "all" && counts[filter] > 0).sort(
-    (a, b) => counts[b] - counts[a],
-  );
-  const blocks: Filter[] = ["all", ...trades];
+  const { locale } = useLanguage();
+  const trades = FILTERS.filter((filter) => filter !== "all" && counts[filter] > 0)
+    .sort((a, b) => counts[b] - counts[a])
+    .slice(0, 6);
+  const items: Filter[] = [...trades, "all"];
+  const most = Math.max(1, ...trades.map((t) => counts[t]));
+  // Diameter in px: the biggest trade 148, a single project 100, "All work" 84.
+  const size = (f: Filter) => (f === "all" ? 84 : Math.round(100 + (48 * (counts[f] - 1)) / Math.max(1, most - 1)));
+  const tint = (f: Filter, i: number) => (f === "all" ? null : (TINT[f] ?? SPARE_TINTS[i % SPARE_TINTS.length]));
+  const unit = (n: number) =>
+    locale === "fr" ? `${n} projet${n > 1 ? "s" : ""}` : `${n} project${n > 1 ? "s" : ""}`;
+
+  const field = useRef<HTMLUListElement>(null);
+  const nodes = useRef<(HTMLLIElement | null)[]>([]);
+  const key = items.map((f) => `${f}:${counts[f]}`).join("|");
+
+  useEffect(() => {
+    const box = field.current;
+    if (!box) return;
+    const sizes = key.split("|").map((part) => part.split(":")[0] as Filter);
+    let w = box.clientWidth;
+    let h = box.clientHeight;
+    // Drop from above the field, staggered, at spread-out columns.
+    const bodies: Body[] = sizes.map((f, i) => {
+      const r = size(f) / 2;
+      const col = ((i * 0.618) % 1) * (w - 2 * r) + r;
+      return { x: col, y: -r - i * 70, vx: (i % 2 ? -1 : 1) * 0.6, vy: 0, r };
+    });
+    const paint = () => {
+      bodies.forEach((b, i) => {
+        const el = nodes.current[i];
+        if (el) el.style.transform = `translate3d(${b.x - b.r}px, ${b.y - b.r}px, 0)`;
+      });
+    };
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let pointer: { x: number; y: number; vx: number; vy: number } | null = null;
+    let raf = 0;
+    let still = 0;
+
+    const tick = () => {
+      step(bodies, w, h, pointer);
+      if (pointer) { pointer.vx *= 0.5; pointer.vy *= 0.5; }
+      paint();
+      const moving = bodies.some((b) => Math.abs(b.vx) + Math.abs(b.vy) > 0.05);
+      still = moving || pointer ? 0 : still + 1;
+      raf = still > 30 ? 0 : requestAnimationFrame(tick);
+    };
+    const wake = () => { if (!raf) { still = 0; raf = requestAnimationFrame(tick); } };
+
+    if (reduce) {
+      for (let n = 0; n < 900; n++) step(bodies, w, h, null);
+      bodies.forEach((b) => { b.vx = 0; b.vy = 0; });
+      paint();
+    } else {
+      paint();
+      wake();
+    }
+
+    const move = (e: PointerEvent) => {
+      if (reduce || e.pointerType !== "mouse") return;
+      const rect = box.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      pointer = pointer ? { x, y, vx: x - pointer.x, vy: y - pointer.y } : { x, y, vx: 0, vy: 0 };
+      wake();
+    };
+    const leave = () => { pointer = null; };
+    const resize = new ResizeObserver(() => {
+      w = box.clientWidth;
+      h = box.clientHeight;
+      if (reduce) {
+        for (let n = 0; n < 300; n++) step(bodies, w, h, null);
+        paint();
+      } else wake();
+    });
+    box.addEventListener("pointermove", move);
+    box.addEventListener("pointerleave", leave);
+    resize.observe(box);
+    return () => {
+      cancelAnimationFrame(raf);
+      box.removeEventListener("pointermove", move);
+      box.removeEventListener("pointerleave", leave);
+      resize.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   return (
-    <div
-      role="group"
-      aria-label={labels.all}
-      className="mt-8 grid h-[26rem] grid-cols-2 grid-rows-4 gap-1.5 sm:h-[30rem] lg:mt-9 lg:h-auto lg:min-h-[22rem] lg:flex-1"
-    >
-      {blocks.map((filter, index) => {
-        const look = INDUSTRY[filter] ?? INDUSTRY.all!;
-        const on = active === filter;
-        const dimmed = active !== "all" && !on;
-        return (
-          <button
-            key={filter}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onPick(filter)}
-            className={cn(
-              "group/block relative flex flex-col items-start justify-start overflow-hidden rounded-xl p-3.5 text-left xl:p-4",
-              "focus-visible:outline-gold focus-visible:outline-2 focus-visible:outline-offset-2",
-              "transition-[opacity,filter] duration-500 ease-[var(--ease-brand)] motion-reduce:transition-none",
-              look.tone,
-              blocks.length === 5 ? SPANS_FIVE[index] : index === 0 ? "col-span-2" : "",
-              dimmed && "opacity-35 saturate-50 hover:opacity-80 hover:saturate-100",
-            )}
-          >
-            <span className="font-display block text-[1.15rem] leading-[1.05] font-semibold tracking-[-0.03em] xl:text-[1.3rem]">
-              {labels[filter]}
-            </span>
-            <span className="numeral absolute bottom-3 left-3.5 text-[0.75rem] tabular-nums opacity-70 xl:left-4">
-              {counts[filter]}
-            </span>
-            <Mark
-              filter={filter}
-              className={cn(
-                "absolute right-3 bottom-3 h-[34%] max-h-20 w-auto transition-transform duration-700 ease-[var(--ease-brand)] group-hover/block:-translate-y-1 motion-reduce:transition-none",
-                look.mark,
-              )}
-            />
-          </button>
-        );
-      })}
-    </div>
+    <nav aria-label={labels.all} className="mt-6 flex flex-1 flex-col lg:mt-7">
+      <ul ref={field} className="relative min-h-[20rem] w-full flex-1 overflow-hidden sm:max-w-[22rem]">
+        {items.map((filter, index) => {
+          const on = active === filter;
+          const quiet = active !== "all" && !on && filter !== "all";
+          const t = tint(filter, index);
+          const d = size(filter);
+          return (
+            <li
+              key={filter}
+              ref={(el) => { nodes.current[index] = el; }}
+              className="absolute top-0 left-0 will-change-transform"
+              style={{ width: d, height: d, transform: "translate3d(0,-200%,0)" }}
+            >
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => onPick(filter)}
+                style={t ? ({ "--tint": t[0], "--tint-hover": t[1] } as CSSProperties) : undefined}
+                className={cn(
+                  "group/ball flex size-full flex-col items-center justify-center rounded-full px-3 text-center",
+                  "transition-[transform,opacity,background-color,color,border-color] duration-300 ease-[var(--ease-brand)] motion-reduce:transition-none",
+                  "hover:scale-[1.08] active:scale-[0.96]",
+                  "focus-visible:outline-gold focus-visible:outline-2 focus-visible:outline-offset-2",
+                  t
+                    ? on
+                      ? "bg-ink text-canvas"
+                      : "text-ink bg-[var(--tint)] hover:bg-[var(--tint-hover)]"
+                    : cn(
+                        "border border-dashed bg-canvas/70",
+                        on ? "border-teal text-teal" : "border-ink/30 text-ink hover:border-ink hover:border-solid",
+                      ),
+                  quiet && "opacity-45 hover:opacity-100",
+                )}
+              >
+                <span
+                  className={cn(
+                    "font-display leading-[1.1] font-semibold tracking-[-0.02em]",
+                    d > 140 ? "text-[1.05rem]" : "text-[0.8125rem]",
+                  )}
+                >
+                  {labels[filter]}
+                </span>
+                <span
+                  className={cn(
+                    "mt-1 text-[0.6875rem] tabular-nums",
+                    on && t ? "text-canvas/70" : "text-ink/55",
+                  )}
+                >
+                  {unit(counts[filter])}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
-}
-
-/* Drawn marks, one per trade, in the block's own ink. */
-function Mark({ filter, className }: { filter: Filter; className?: string }) {
-  const common = {
-    "aria-hidden": true,
-    className,
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 3,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-  switch (filter) {
-    case "hospitality": // an arched doorway with its key
-      return (
-        <svg viewBox="0 0 64 80" {...common}>
-          <path d="M8 78V32a24 24 0 0 1 48 0v46" />
-          <path d="M20 78V36a12 12 0 0 1 24 0v42" />
-          <circle cx="32" cy="54" r="3.5" fill="currentColor" stroke="none" />
-        </svg>
-      );
-    case "education": // an open book
-      return (
-        <svg viewBox="0 0 80 56" {...common}>
-          <path d="M40 12C31 5 17 4 4 7v42c13-3 27-2 36 5 9-7 23-8 36-5V7C63 4 49 5 40 12z" />
-          <path d="M40 12v42" />
-        </svg>
-      );
-    case "restaurants": // a cup and its steam
-      return (
-        <svg viewBox="0 0 72 72" {...common}>
-          <path d="M8 34h44v10a20 20 0 0 1-20 20h-4A20 20 0 0 1 8 44z" />
-          <path d="M52 38h4a8 8 0 0 1 0 16h-6" />
-          <path d="M22 24c-3-4 3-7 0-11M34 24c-3-4 3-7 0-11" />
-        </svg>
-      );
-    case "lounge": // a crescent over the horizon
-      return (
-        <svg viewBox="0 0 72 72" {...common}>
-          <path d="M44 10a24 24 0 1 0 18 34A20 20 0 0 1 44 10z" fill="currentColor" stroke="none" />
-          <path d="M6 66h60" />
-        </svg>
-      );
-    case "health":
-      return (
-        <svg viewBox="0 0 64 64" {...common}>
-          <path d="M24 6h16v18h18v16H40v18H24V40H6V24h18z" />
-        </svg>
-      );
-    default: // all work: four tiles of a wall
-      return (
-        <svg viewBox="0 0 64 64" {...common} fill="currentColor" stroke="none">
-          <rect x="4" y="4" width="26" height="34" rx="4" />
-          <rect x="34" y="4" width="26" height="18" rx="4" />
-          <rect x="34" y="26" width="26" height="34" rx="4" />
-          <rect x="4" y="42" width="26" height="18" rx="4" />
-        </svg>
-      );
-  }
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
